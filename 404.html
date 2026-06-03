@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Page Not Found · Stackly Farm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .error-hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--dark) 0%, #0b2c58 60%, #0c3d75 100%);
+      padding: 120px 5% 80px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    /* Decorative background circles */
+    .error-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .error-bg-circle-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(61,142,209,.12) 0%, transparent 70%);
+      top: -200px; right: -200px;
+    }
+    .error-bg-circle-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(245,197,75,.08) 0%, transparent 70%);
+      bottom: -100px; left: -100px;
+    }
+
+    /* Floating leaves */
+    .leaf {
+      position: absolute;
+      font-size: 28px;
+      opacity: 0.15;
+      pointer-events: none;
+      animation: floatLeaf 6s ease-in-out infinite;
+    }
+    .leaf:nth-child(1) { top: 15%; left: 8%;  animation-delay: 0s;   animation-duration: 5.5s; }
+    .leaf:nth-child(2) { top: 25%; right: 10%; animation-delay: 1s;   animation-duration: 7s;   font-size: 20px; }
+    .leaf:nth-child(3) { bottom: 20%; left: 12%; animation-delay: 2s; animation-duration: 6s;   font-size: 22px; }
+    .leaf:nth-child(4) { bottom: 30%; right: 8%; animation-delay: 0.5s; animation-duration: 5s; }
+    .leaf:nth-child(5) { top: 60%; left: 5%;  animation-delay: 3s;   animation-duration: 8s;   font-size: 18px; }
+    @keyframes floatLeaf {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33%       { transform: translateY(-18px) rotate(8deg); }
+      66%       { transform: translateY(8px) rotate(-5deg); }
+    }
+
+    .error-content {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .error-eyebrow {
+      display: inline-block;
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 28px;
+    }
+
+    .error-number {
+      font-family: var(--font-head);
+      font-size: clamp(100px, 18vw, 180px);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -8px;
+      color: transparent;
+      -webkit-text-stroke: 2px rgba(255,255,255,.15);
+      position: relative;
+      margin-bottom: -10px;
+    }
+    .error-number::after {
+      content: '404';
+      position: absolute;
+      inset: 0;
+      color: var(--white);
+      opacity: 0.06;
+      -webkit-text-stroke: 0;
+    }
+
+    .error-icon-wrap {
+      width: 100px; height: 100px;
+      background: rgba(245,197,75,.12);
+      border: 1.5px solid rgba(245,197,75,.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 32px;
+      animation: pulse404 3s ease-in-out infinite;
+    }
+    @keyframes pulse404 {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245,197,75,.2); }
+      50%       { box-shadow: 0 0 0 20px rgba(245,197,75,0); }
+    }
+
+    .error-icon-svg {
+      width: 48px; height: 48px;
+    }
+
+    .error-code-label {
+      font-family: var(--font-head);
+      font-size: clamp(64px, 12vw, 120px);
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -4px;
+      margin-bottom: 8px;
+    }
+    .error-code-label em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 300;
+    }
+
+    .error-title {
+      font-family: var(--font-head);
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 300;
+      color: rgba(255,255,255,.7);
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+    }
+
+    .error-desc {
+      font-size: 15px;
+      color: rgba(255,255,255,.45);
+      line-height: 1.8;
+      max-width: 440px;
+      margin: 0 auto 40px;
+    }
+
+    .error-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 56px;
+    }
+
+    .error-divider {
+      width: 48px; height: 1px;
+      background: rgba(255,255,255,.12);
+      margin: 0 auto 32px;
+    }
+
+    .error-links-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,.3);
+      margin-bottom: 16px;
+    }
+
+    .error-quick-links {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .error-quick-link {
+      padding: 8px 18px;
+      border-radius: 50px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      color: rgba(255,255,255,.6);
+      font-size: 13px;
+      font-weight: 400;
+      text-decoration: none;
+      transition: all 0.25s;
+    }
+    .error-quick-link:hover {
+      background: rgba(255,255,255,.12);
+      color: var(--white);
+      border-color: rgba(255,255,255,.2);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a class="nav-logo" href="index.html"><img src="image%20(1)%20(2).webp" alt="Site Logo" loading="lazy" decoding="async"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="auth.html?mode=login" class="btn btn-ghost ripple-btn" style="padding:10px 20px">Sign In</a>
+      <a href="auth.html?mode=register" class="btn btn-solid ripple-btn" style="padding:10px 20px; color: white !important;">Register</a>
+    </div>
+    <div class="hamburger"><span></span><span></span><span></span></div>
+  </nav>
+
+  <!-- 404 HERO -->
+  <div class="error-hero">
+    <!-- Background decorations -->
+    <div class="error-bg-circle error-bg-circle-1"></div>
+    <div class="error-bg-circle error-bg-circle-2"></div>
+
+    <!-- Floating leaves -->
+    <div class="leaf">🌿</div>
+    <div class="leaf">🌱</div>
+    <div class="leaf">🍃</div>
+    <div class="leaf">🌾</div>
+    <div class="leaf">🌿</div>
+
+    <div class="error-content">
+      <div class="error-eyebrow">Error 404</div>
+
+      <!-- Icon -->
+      <div class="error-icon-wrap">
+        <svg class="error-icon-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="20" stroke="#f5c54b" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M24 14v12" stroke="#f5c54b" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="24" cy="32" r="2" fill="#f5c54b"/>
+        </svg>
+      </div>
+
+      <!-- Big 404 -->
+      <div class="error-code-label">Page <em>Not Found</em></div>
+      <div class="error-title">We searched every field — nothing here.</div>
+
+      <p class="error-desc">
+        The page you're looking for may have moved, been renamed, or doesn't exist yet. Let's get you back on track.
+      </p>
+
+      <div class="error-actions">
+        <a href="index.html" class="btn btn-solid ripple-btn" style="padding:14px 32px;font-size:15px">Back to Home</a>
+        <button onclick="history.back()" class="btn btn-ghost" style="padding:14px 32px;font-size:15px">Go Back</button>
+      </div>
+
+      <div class="error-divider"></div>
+      <div class="error-links-label">Or explore these pages</div>
+      <div class="error-quick-links">
+        <a href="about.html" class="error-quick-link">About Us</a>
+        <a href="services.html" class="error-quick-link">Services</a>
+        <a href="blog.html" class="error-quick-link">Blog</a>
+        <a href="contact.html" class="error-quick-link">Contact</a>
+        <a href="auth.html?mode=register" class="error-quick-link">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <a class="footer-logo" href="index.html"><img src="image%20(1)%20(2).webp" alt="Site Logo" loading="lazy" decoding="async"></a>
+        <div class="footer-desc">Premium agriculture solutions for smart farming, organic production, and sustainable future growth. Bridging tradition and technology since 2001.</div>
+        <div class="footer-socials">
+          <a class="footer-social" href="#">𝕏</a>
+          <a class="footer-social" href="#">in</a>
+          <a class="footer-social" href="#">f</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <ul class="footer-links">
+          <li><a href="services.html#organic-farming">Organic Farming</a></li>
+          <li><a href="services.html#smart-agriculture">Smart Agriculture</a></li>
+          <li><a href="services.html#crop-management">Crop Management</a></li>
+          <li><a href="services.html#modern-equipment">Modern Equipment</a></li>
+          <li><a href="services.html#ai-analytics">AI Analytics</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Contact</div>
+        <ul class="footer-links" style="gap:12px">
+          <li style="color:rgba(255,255,255,.5);font-size:14px">LOC Bangalore, Karnataka, India</li>
+          <li style="color:rgba(255,255,255,.5);font-size:14px">TEL +91 98881 55661</li>
+          <li style="color:rgba(255,255,255,.5);font-size:14px">MSG hello@stackly.com</li>
+          <li style="color:rgba(255,255,255,.5);font-size:14px">HRS Mon–Sat, 9AM–6PM IST</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Stackly Farm. All Rights Reserved.</span>
+      <span>Smart Agriculture Solutions</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Stackly Farm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a class="nav-logo" href="index.html"><img src="image%20(1)%20(2).webp" alt="Site Logo" loading="lazy" decoding="async"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="auth.html?mode=login" class="btn btn-ghost ripple-btn" style="padding:10px 20px">Sign In</a>
+      <a href="auth.html?mode=register" class="btn btn-white ripple-btn" style="padding:10px 20px">Register</a>
+    </div>
+    <div class="hamburger"><span></span><span></span><span></span></div>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <div class="page-hero">
+    <div class="page-hero-decor"></div>
+    <div class="page-hero-content fade-up">
+      <div class="section-eyebrow">Get in Touch</div>
+      <h1>Let's Grow <em>Something</em><br><em>Great Together</em></h1>
+      <p>Reach out for a free consultation, partnership inquiry, or just to say hello. Our team responds within one business day.</p>
+    </div>
+  </div>
+
+  <!-- CONTACT SECTION -->
+  <div class="contact-section">
+    <!-- Info -->
+    <div class="fade-up">
+      <div class="section-eyebrow">Contact Info</div>
+      <h2 class="section-h2">We're <em>Always Available</em></h2>
+      <p>Our farming experts and support team are ready to answer your questions, guide your journey, and connect you with the right resources.</p>
+      <img class="contact-visual real-photo" src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?fit=crop&fm=webp&q=40&w=400" alt="Modern office, customer support, and agricultural business meeting illustration" loading="lazy" decoding="async">
+      <div class="contact-details">
+        <div class="contact-detail">
+          <div class="contact-detail-icon">LOC</div>
+          <div>
+            <div class="contact-detail-label">Address</div>
+            <div class="contact-detail-val">silk board <br>Bangalore – 560066, Karnataka</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">TEL</div>
+          <div>
+            <div class="contact-detail-label">Phone</div>
+            <div class="contact-detail-val">+91 8881 55661</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">MSG</div>
+          <div>
+            <div class="contact-detail-label">Email</div>
+            <div class="contact-detail-val">hello@stackly.com</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">HRS</div>
+          <div>
+            <div class="contact-detail-label">Hours</div>
+            <div class="contact-detail-val">Monday – Saturday, 7AM – 7PM IST<br>Emergency: 24/7 for Pro & Enterprise</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">GL</div>
+          <div>
+            <div class="contact-detail-label">Regional Offices</div>
+            <div class="contact-detail-val">Mumbai · Delhi · Hyderabad · Chennai<br>Pune · Jaipur · Chandigarh</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="contact-form fade-up" style="transition-delay:.15s">
+      <h3 style="font-family:var(--font-head);font-size:26px;font-weight:600;color:var(--dark);margin-bottom:6px">Send Us a Message</h3>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:28px">Fill in the details below and we'll get back to you within 24 hours.</p>
+      
+      <form id="contactForm" onsubmit="submitContact(event)" novalidate>
+        <style>
+          .contact-field-error {
+            display: none;
+            color: #dc3545;
+            font-size: 12.5px;
+            font-weight: 500;
+            margin-top: 6px;
+            padding-left: 2px;
+            animation: cFieldErrorIn 0.3s ease;
+          }
+          @keyframes cFieldErrorIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+        </style>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name *</label>
+            <input type="text" id="cFirstName" class="form-input" placeholder="" pattern="[A-Za-z\s]+" title="First Name must contain letters and spaces only" required oninput="this.value = this.value.replace(/[^A-Za-z\s]/g, ''); clearCFieldError('cFirstNameError')">
+            <span class="contact-field-error" id="cFirstNameError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name *</label>
+            <input type="text" id="cLastName" class="form-input" placeholder="" pattern="[A-Za-z\s]+" title="Last Name must contain letters and spaces only" required oninput="this.value = this.value.replace(/[^A-Za-z\s]/g, ''); clearCFieldError('cLastNameError')">
+            <span class="contact-field-error" id="cLastNameError"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+            <input type="email" id="cEmail" class="form-input" placeholder="" pattern="[a-zA-Z0-9._%+-]+@gmail\.com" title="Please enter a valid Gmail address (ending in @gmail.com)" required oninput="clearCFieldError('cEmailError')">
+            <span class="contact-field-error" id="cEmailError"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" id="cPhone" class="form-input" placeholder="" pattern="[0-9]{10}" maxlength="10" title="Phone number must be exactly 10 digits" inputmode="numeric" required oninput="clearCFieldError('cPhoneError')">
+          <span class="contact-field-error" id="cPhoneError"></span>
+        </div>
+        <!--<div class="form-group">
+          <label class="form-label">I'm interested in</label>
+          <select class="form-input" style="appearance:none">
+            <option>Organic Farming Solutions</option>
+            <option>AI Smart Agriculture Platform</option>
+            <option>Crop Management</option>
+            <option>Equipment Leasing</option>
+            <option>Market Access / Export</option>
+            <option>Pricing & Plans</option>
+            <option>Partnership / Investment</option>
+            <option>Other</option>
+          </select>
+        </div>-->
+        <!--<div class="form-group">
+          <label class="form-label">Farm Size (optional)</label>
+          <select class="form-input" style="appearance:none">
+            <option>Under 5 acres</option>
+            <option>5–25 acres</option>
+            <option>25–100 acres</option>
+            <option>100–500 acres</option>
+            <option>500+ acres</option>
+            <option>I'm not a farmer</option>
+          </select>
+        </div>-->
+        <div class="form-group">
+          <label class="form-label">Message *</label>
+          <textarea id="cMessage" class="form-input" placeholder="" required oninput="clearCFieldError('cMessageError')"></textarea>
+          <span class="contact-field-error" id="cMessageError"></span>
+        </div>
+       <button type="submit" class="btn btn-solid ripple-btn form-submit">Send Message</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section id="cta" style="background: var(--dark); padding: 100px 5%; text-align: center;">
+    <div class="fade-up">
+      <div class="section-eyebrow">Ready to Get Started?</div>
+      <h2 class="section-h2" style="color: white;">Schedule Your <em>Free Consultation</em> Today</h2>
+      <p class="section-sub" style="color: rgba(255,255,255,0.7); max-width:500px; margin: 12px auto 0;">Our farming experts are ready to assess your needs and recommend the perfect solution for your farm.</p>
+    </div>
+    <div class="cta-btns fade-up" style="margin-top: 32px;">
+      <a href="404.html" class="btn btn-solid ripple-btn" style="padding:16px 36px;font-size:16px">Book Free Consultation</a>
+      <!-- <a href="404.html" class="btn btn-outline" style="padding:16px 36px;font-size:16px">Learn More</a> -->
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <div class="map-section">
+    <div class="fade-up" style="margin-bottom:24px">
+      <div class="section-eyebrow">Find Us</div>
+      <h2 class="section-h2" style="font-size:32px">Our Bangalore <em>HQ</em></h2>
+    </div>
+    <div class="map-embed fade-up">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3887.0026037568!2d77.74805031482168!3d12.971590990860768!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae13ed1c04a0e3%3A0x2a87c61a9d3a6e88!2sWhitefield%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1640000000000!5m2!1sen!2sin"
+        allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <section style="background:var(--warm);padding:100px 5%">
+    <div class="fade-up text-center" style="margin-bottom:56px">
+      <div class="section-eyebrow">FAQ</div>
+      <h2 class="section-h2">Frequently Asked <em>Questions</em></h2>
+    </div>
+    <div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+      <div class="fade-up" style="background:var(--white);border-radius:16px;padding:24px 28px;box-shadow:var(--shadow)">
+        <div style="font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--dark);margin-bottom:10px">How quickly can I get started?</div>
+        <div style="font-size:14px;color:var(--muted);line-height:1.7">Within 48 hours of signing up, our onboarding team will contact you to schedule a farm assessment. Most accounts are fully operational within 1 week.</div>
+      </div>
+      <div class="fade-up" style="background:var(--white);border-radius:16px;padding:24px 28px;box-shadow:var(--shadow)">
+        <div style="font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--dark);margin-bottom:10px">Do I need any special hardware?</div>
+        <div style="font-size:14px;color:var(--muted);line-height:1.7">Our Starter plan works entirely via mobile app. Pro and Enterprise plans include IoT sensor kits that we ship and install for you at no additional setup cost.</div>
+      </div>
+      <div class="fade-up" style="background:var(--white);border-radius:16px;padding:24px 28px;box-shadow:var(--shadow)">
+        <div style="font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--dark);margin-bottom:10px">Is the service available in my language?</div>
+        <div style="font-size:14px;color:var(--muted);line-height:1.7">Yes! Our app is available in Hindi, Kannada, Tamil, Telugu, Marathi, Punjabi, Gujarati, and English. Support is available in all 8 languages.</div>
+      </div>
+      <div class="fade-up" style="background:var(--white);border-radius:16px;padding:24px 28px;box-shadow:var(--shadow)">
+        <div style="font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--dark);margin-bottom:10px">Can I cancel anytime?</div>
+        <div style="font-size:14px;color:var(--muted);line-height:1.7">Absolutely. All plans are month-to-month with no long-term commitment required. You can upgrade, downgrade, or cancel from your dashboard at any time.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+         <a class="footer-logo" href="index.html"><img src="image%20(1)%20(2).webp" alt="Site Logo" loading="lazy" decoding="async"></a>
+        <div class="footer-desc">Premium agriculture solutions for smart farming, organic production, and sustainable future growth. Bridging tradition and technology since 2001.</div>
+        <div class="footer-socials">
+          <a class="footer-social" href="404.html">𝕏</a>
+          <a class="footer-social" href="404.html">in</a>
+          <a class="footer-social" href="404.html">f</a>
+         <!--<a class="footer-social" href="404.html">YT</a>-->
+          <!--<a class="footer-social" href="404.html">ig</a>-->
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <ul class="footer-links">
+          <li><a href="services.html#organic-farming">Organic Farming</a></li>
+          <li><a href="services.html#smart-agriculture">Smart Agriculture</a></li>
+          <li><a href="services.html#crop-management">Crop Management</a></li>
+          <li><a href="services.html#modern-equipment">Modern Equipment</a></li>
+          <li><a href="services.html#ai-analytics">AI Analytics</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Contact</div>
+        <ul class="footer-links" style="gap:12px">
+          <li style="color:rgba(255,255,255,.5);font-size:14px">LOC Bangalore, Karnataka, India</li>
+          <li style="color:rgba(255,255,255,.5);font-size:14px">TEL +91 98881 55661</li>
+          <li style="color:rgba(255,255,255,.5);font-size:14px">MSG hello@stackly.com</li>
+          <li style="color:rgba(255,255,255,.5);font-size:14px">HRS Mon–Sat, 9AM–6PM IST</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Stackly Farm. All Rights Reserved.</span>
+      <span>Smart Agriculture Solutions</span>
+    </div>
+  </footer>
+
+  <!-- CONTACT SUCCESS OVERLAY -->
+  <style>
+    #contactSuccessOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--dark) 0%, #0b2c58 60%, #0c3d75 100%);
+      text-align: center;
+      overflow: hidden;
+      padding: 120px 5% 80px;
+    }
+    #contactSuccessOverlay.visible { display: flex; }
+    .cso-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .cso-leaf {
+      position: absolute;
+      font-size: 28px;
+      opacity: 0.15;
+      pointer-events: none;
+      animation: csoFloatLeaf 6s ease-in-out infinite;
+    }
+    .cso-leaf:nth-child(3)  { top: 15%;    left: 8%;   animation-delay: 0s;   animation-duration: 5.5s; }
+    .cso-leaf:nth-child(4)  { top: 25%;    right: 10%; animation-delay: 1s;   animation-duration: 7s;   font-size: 20px; }
+    .cso-leaf:nth-child(5)  { bottom: 20%; left: 12%;  animation-delay: 2s;   animation-duration: 6s;   font-size: 22px; }
+    .cso-leaf:nth-child(6)  { bottom: 30%; right: 8%;  animation-delay: 0.5s; animation-duration: 5s; }
+    .cso-leaf:nth-child(7)  { top: 60%;    left: 5%;   animation-delay: 3s;   animation-duration: 8s;   font-size: 18px; }
+    @keyframes csoFloatLeaf {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33%       { transform: translateY(-18px) rotate(8deg); }
+      66%       { transform: translateY(8px) rotate(-5deg); }
+    }
+    .cso-icon-wrap {
+      width: 100px; height: 100px;
+      background: rgba(245,197,75,.12);
+      border: 1.5px solid rgba(245,197,75,.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 32px;
+      animation: csoPulse 3s ease-in-out infinite;
+    }
+    @keyframes csoPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245,197,75,.2); }
+      50%       { box-shadow: 0 0 0 20px rgba(245,197,75,0); }
+    }
+    .cso-heading {
+      font-family: var(--font-head);
+      font-size: clamp(56px, 10vw, 110px);
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -4px;
+      margin-bottom: 8px;
+    }
+    .cso-heading em { font-style: italic; color: var(--accent); font-weight: 300; }
+    .cso-subtitle {
+      font-family: var(--font-head);
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 300;
+      color: rgba(255,255,255,.7);
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+    }
+    .cso-desc {
+      font-size: 15px;
+      color: rgba(255,255,255,.45);
+      line-height: 1.8;
+      max-width: 440px;
+      margin: 0 auto 40px;
+    }
+    .cso-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .cso-divider { width: 48px; height: 1px; background: rgba(255,255,255,.12); margin: 0 auto 28px; }
+    .cso-links-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,.3); margin-bottom: 16px; }
+    .cso-quick-links { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .cso-quick-link {
+      padding: 8px 18px; border-radius: 50px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      color: rgba(255,255,255,.6);
+      font-size: 13px; font-weight: 400;
+      text-decoration: none;
+      transition: all 0.25s;
+    }
+    .cso-quick-link:hover { background: rgba(255,255,255,.12); color: var(--white); border-color: rgba(255,255,255,.2); transform: translateY(-2px); }
+  </style>
+
+  <div id="contactSuccessOverlay">
+    <div class="cso-bg-circle" style="width:600px;height:600px;background:radial-gradient(circle,rgba(61,142,209,.12) 0%,transparent 70%);top:-200px;right:-200px;"></div>
+    <div class="cso-bg-circle" style="width:400px;height:400px;background:radial-gradient(circle,rgba(245,197,75,.08) 0%,transparent 70%);bottom:-100px;left:-100px;"></div>
+    <div class="cso-leaf">🌿</div>
+    <div class="cso-leaf">🌱</div>
+    <div class="cso-leaf">🍃</div>
+    <div class="cso-leaf">🌾</div>
+    <div class="cso-leaf">🌿</div>
+
+    <div style="position:relative;z-index:2;max-width:640px;margin:0 auto;">
+      <div style="display:inline-block;font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:28px">Message Sent</div>
+
+      <div class="cso-icon-wrap">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" stroke="#f5c54b" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M14 25l7 7 13-14" stroke="#f5c54b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="cso-heading">Page <em>Not Found</em></div>
+      <div class="cso-subtitle">Your message has been received.</div>
+      <p class="cso-desc">Our farming experts will review your details and reach out within 24 hours. Ready to go further? Book your free consultation now.</p>
+
+      <div class="cso-actions">
+        <a href="index.html" class="btn btn-solid ripple-btn" style="padding:14px 32px;font-size:15px">Back to home</a>
+        <button onclick="window.closeContactSuccess()" class="btn btn-ghost" style="padding:14px 32px;font-size:15px">Go Back</button>
+      </div>
+
+      <div class="cso-divider"></div>
+      <div class="cso-links-label">Or explore these pages</div>
+      <div class="cso-quick-links">
+        <a href="index.html" class="cso-quick-link">Home</a>
+        <a href="about.html" class="cso-quick-link">About Us</a>
+        <a href="services.html" class="cso-quick-link">Services</a>
+        <a href="blog.html" class="cso-quick-link">Blog</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Dashboard — Stackly Farm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:       #16a34a;
+      --primary-dark:  #15803d;
+      --primary-pale:  #f0fdf4;
+      --accent:        #86efac;
+      --sidebar-bg:    #0a1a0a;
+      --dark:          #04172c;
+      --text:          #0f172a;
+      --muted:         #64748b;
+      --bg:            #f1f5f9;
+      --white:         #ffffff;
+      --border:        #e2e8f0;
+      --shadow:        0 4px 20px rgba(0,0,0,0.08);
+      --shadow-md:     0 8px 32px rgba(0,0,0,0.12);
+      --radius:        16px;
+      --sidebar-w:     256px;
+      --font-head:     'Fraunces', serif;
+      --font-body:     'DM Sans', sans-serif;
+    }
+    body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── LAYOUT ── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      position: fixed; top: 0; left: 0; bottom: 0;
+      display: flex; flex-direction: column;
+      z-index: 100; overflow-y: auto;
+      border-right: 1px solid rgba(255,255,255,0.05);
+    }
+    .sb-head { padding: 28px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sb-brand { font-family: var(--font-head); font-size: 20px; color: #fff; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .sb-brand-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(22,163,74,0.25); border: 1px solid rgba(134,239,172,0.25); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .sb-brand span { color: #86efac; }
+    .sb-badge { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; background: rgba(22,163,74,0.18); border: 1px solid rgba(134,239,172,0.2); border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 700; color: #86efac; letter-spacing: 0.5px; }
+    .sb-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
+
+    .sb-nav { flex: 1; padding: 16px 12px; }
+    .sb-section { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 1px; padding: 0 10px; margin: 16px 0 6px; }
+    .sb-link {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 12px; border-radius: 11px;
+      font-size: 13px; font-weight: 500;
+      color: rgba(255,255,255,0.5);
+      transition: all 0.18s; cursor: pointer; margin-bottom: 2px;
+    }
+    .sb-link:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+    .sb-link.active { background: rgba(22,163,74,0.2); color: #86efac; font-weight: 700; }
+    .sb-link .ico { font-size: 16px; width: 20px; text-align: center; }
+    .sb-link .badge-count { margin-left: auto; background: rgba(22,163,74,0.3); color: #86efac; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; }
+
+    .sb-footer { padding: 14px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .sb-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.05); }
+    .sb-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #15803d, #4ade80); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .sb-uname { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-uemail { font-size: 11px; color: rgba(255,255,255,0.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ── MAIN ── */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--white); padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-left {}
+    .topbar-greeting { font-size: 18px; font-weight: 700; color: var(--dark); font-family: var(--font-head); }
+    .topbar-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.18s; white-space: nowrap; }
+    .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-pale); }
+    .btn-green { background: var(--primary); color: #fff; }
+    .btn-green:hover { background: var(--primary-dark); box-shadow: 0 4px 16px rgba(22,163,74,0.35); }
+    .btn-red { background: #fef2f2; color: #dc2626; border: 1.5px solid #fecaca; }
+    .btn-red:hover { background: #fee2e2; }
+
+    /* ── CONTENT ── */
+    .content { padding: 24px 28px; }
+
+    /* ── REVENUE CARD ── */
+    .revenue-card {
+      background: linear-gradient(140deg, #052e16 0%, #14532d 35%, #15803d 70%, #16a34a 100%);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      align-items: center;
+      gap: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .revenue-card::before { content: ''; position: absolute; top: -60px; right: -60px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255,255,255,0.06); }
+    .revenue-card::after  { content: ''; position: absolute; bottom: -80px; right: 120px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.04); }
+    .rev-label { font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 6px; }
+    .rev-amount { font-family: var(--font-head); font-size: 44px; font-weight: 600; color: #fff; line-height: 1; margin-bottom: 10px; }
+    .rev-growth { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.15); border-radius: 20px; padding: 5px 12px; font-size: 13px; font-weight: 700; color: #fff; }
+    .rev-stat { text-align: center; }
+    .rev-stat-val { font-family: var(--font-head); font-size: 26px; font-weight: 600; color: #fff; }
+    .rev-stat-lbl { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+    .rev-divider { width: 1px; height: 52px; background: rgba(255,255,255,0.15); }
+
+    /* ── KPI GRID ── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .kpi-card {
+      background: var(--white); border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow); display: flex; align-items: center; gap: 14px;
+      transition: transform 0.2s, box-shadow 0.2s; border: 1px solid transparent;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: #e2e8f0; }
+    .kpi-icon { width: 48px; height: 48px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .ic-green  { background: #dcfce7; }
+    .ic-blue   { background: #dbeafe; }
+    .ic-amber  { background: #fef3c7; }
+    .ic-purple { background: #f3e8ff; }
+    .kpi-val { font-family: var(--font-head); font-size: 26px; font-weight: 600; color: var(--dark); line-height: 1; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .kpi-chg { font-size: 11px; font-weight: 700; margin-top: 5px; display: flex; align-items: center; gap: 3px; }
+    .chg-up   { color: #16a34a; }
+    .chg-down { color: #dc2626; }
+
+    /* ── SECTION HEADER ── */
+    .section-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .section-title { font-family: var(--font-head); font-size: 17px; font-weight: 600; color: var(--dark); display: flex; align-items: center; gap: 8px; }
+    .section-title::before { content: ''; width: 4px; height: 18px; border-radius: 2px; background: var(--primary); }
+
+    /* ── CHART CARDS ── */
+    .chart-card {
+      background: var(--white); border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow); border: 1px solid transparent;
+    }
+    .chart-card:hover { border-color: #e2e8f0; }
+    .cc-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+    .cc-title { font-size: 14px; font-weight: 700; color: var(--dark); }
+    .cc-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .cc-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-blue  { background: #dbeafe; color: #1d4ed8; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .chart-wrap { position: relative; }
+
+    /* CHART ROWS */
+    .charts-r1 { display: grid; grid-template-columns: 1.8fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .charts-r2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+    /* ── ACTIVITY FEED ── */
+    .af-list { display: flex; flex-direction: column; }
+    .af-item { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    .af-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .af-dot { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .d-green { background: #dcfce7; }
+    .d-amber { background: #fef3c7; }
+    .d-blue  { background: #dbeafe; }
+    .d-red   { background: #fee2e2; }
+    .af-txt .af-title { font-size: 13px; font-weight: 600; color: var(--dark); }
+    .af-txt .af-desc  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .af-time { font-size: 10px; color: #cbd5e1; margin-top: 5px; }
+
+    /* ── SETTINGS MODAL ── */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(4,23,44,0.5); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 24px; }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 22px; padding: 36px;
+      width: 100%; max-width: 460px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .modal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+    .modal-title { font-family: var(--font-head); font-size: 22px; font-weight: 600; color: var(--dark); }
+    .modal-close { width: 34px; height: 34px; border-radius: 9px; border: none; background: #f1f5f9; color: var(--muted); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.18s; }
+    .modal-close:hover { background: #fee2e2; color: #dc2626; }
+    .mf { margin-bottom: 14px; }
+    .mf label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 7px; letter-spacing: 0.3px; }
+    .mf input, .mf select {
+      width: 100%; padding: 11px 13px;
+      border: 1.5px solid var(--border); border-radius: 11px;
+      font-family: var(--font-body); font-size: 14px; color: var(--dark); outline: none;
+      transition: border-color 0.18s;
+    }
+    .mf input:focus, .mf select:focus { border-color: var(--primary); }
+    .modal-save { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 11px; font-family: var(--font-body); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.18s; margin-top: 6px; }
+    .modal-save:hover { background: var(--primary-dark); }
+    .modal-msg { font-size: 13px; text-align: center; padding: 8px; border-radius: 8px; margin-top: 10px; display: none; }
+    .modal-msg.ok { background: #dcfce7; color: #15803d; display: block; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-r1 { grid-template-columns: 1fr; }
+      .charts-r2 { grid-template-columns: 1fr 1fr; }
+      .revenue-card { grid-template-columns: 1fr 1fr; row-gap: 16px; }
+      .rev-divider { display: none; }
+    }
+    @media (max-width: 860px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .topbar { padding: 12px 18px; }
+      .content { padding: 16px 18px; }
+      .charts-r2 { grid-template-columns: 1fr; }
+      .revenue-card { grid-template-columns: 1fr; }
+      .rev-stat { display: none; }
+    }
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .rev-amount { font-size: 34px; }
+      .topbar-right .btn-ghost { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="sb-brand">
+        <div class="sb-brand-icon">🌿</div>
+        Stackly <span>Farm</span>
+      </div>
+      <div class="sb-badge"><span class="sb-badge-dot"></span>FARMER</div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section">Overview</div>
+      <div class="sb-link active"><span class="ico">📊</span> Dashboard</div>
+      <div class="sb-link"><span class="ico">🌾</span> My Fields <span class="badge-count" id="sbFieldCount">3</span></div>
+      <div class="sb-link"><span class="ico">📡</span> IoT Sensors</div>
+
+      <div class="sb-section">Analytics</div>
+      <div class="sb-link"><span class="ico">📈</span> Yield Reports</div>
+      <div class="sb-link"><span class="ico">🌦️</span> Weather Intel</div>
+      <div class="sb-link"><span class="ico">🧪</span> Soil Health</div>
+
+      <div class="sb-section">Account</div>
+      <div class="sb-link" onclick="openSettings()"><span class="ico">⚙️</span> Settings</div>
+      <div class="sb-link" onclick="doLogout()" style="color:rgba(255,80,80,0.6)"><span class="ico">🚪</span> Logout</div>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sbAvatar">F</div>
+        <div>
+          <div class="sb-uname" id="sbName">Farmer</div>
+          <div class="sb-uemail" id="sbEmail">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-greeting" id="topGreeting">Good morning 🌱</div>
+        <div class="topbar-date" id="topDate">Loading…</div>
+      </div>
+      <div class="topbar-right">
+        <a href="index.html" class="btn btn-ghost">🏠 Back to Home</a>
+        <button class="btn btn-ghost" onclick="openSettings()">⚙ Settings</button>
+        <button class="btn btn-red" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- REVENUE CARD -->
+      <div class="revenue-card">
+        <div>
+          <div class="rev-label">This Month's Revenue</div>
+          <div class="rev-amount" id="revAmount">₹1,25,000</div>
+          <div class="rev-growth">▲ 12.4% vs last month</div>
+        </div>
+        <div class="rev-divider"></div>
+        <div class="rev-stat">
+          <div class="rev-stat-val" id="kTotalYield">8.6t</div>
+          <div class="rev-stat-lbl">Total Yield</div>
+        </div>
+        <div class="rev-divider"></div>
+        <div class="rev-stat">
+          <div class="rev-stat-val" id="kActiveFields">3</div>
+          <div class="rev-stat-lbl">Active Fields</div>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon ic-green">🌾</div>
+          <div>
+            <div class="kpi-val" id="k1">3</div>
+            <div class="kpi-lbl">Active Fields</div>
+            <div class="kpi-chg chg-up">▲ +1 this month</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon ic-blue">📡</div>
+          <div>
+            <div class="kpi-val" id="k2">6</div>
+            <div class="kpi-lbl">IoT Sensors</div>
+            <div class="kpi-chg chg-up">▲ All active</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon ic-amber">🌡️</div>
+          <div>
+            <div class="kpi-val">24°C</div>
+            <div class="kpi-lbl">Avg Temperature</div>
+            <div class="kpi-chg chg-down">▼ -2° from yesterday</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon ic-purple">💧</div>
+          <div>
+            <div class="kpi-val">72%</div>
+            <div class="kpi-lbl">Avg Soil Moisture</div>
+            <div class="kpi-chg chg-up">▲ Optimal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 1: Main Chart + Activity -->
+      <div class="section-row"><div class="section-title">Yield & Revenue Analytics</div></div>
+      <div class="charts-r1">
+        <div class="chart-card">
+          <div class="cc-header">
+            <div><div class="cc-title">Yield & Revenue Trend</div><div class="cc-sub">6-month comparison (tonnes vs ₹)</div></div>
+            <span class="cc-badge badge-green">Live Data</span>
+          </div>
+          <div class="chart-wrap"><canvas id="yieldRevChart" height="240"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="cc-header">
+            <div><div class="cc-title">Farm Activity</div><div class="cc-sub">Recent field events</div></div>
+          </div>
+          <div class="af-list">
+            <div class="af-item">
+              <div class="af-dot d-green">🌱</div>
+              <div class="af-txt"><div class="af-title">North Field irrigated</div><div class="af-desc">48mm water applied — soil optimal</div><div class="af-time">2 hours ago</div></div>
+            </div>
+            <div class="af-item">
+              <div class="af-dot d-amber">⚠️</div>
+              <div class="af-txt"><div class="af-title">Moisture sensor alert</div><div class="af-desc">Valley Vineyard — moisture below 35%</div><div class="af-time">5 hours ago</div></div>
+            </div>
+            <div class="af-item">
+              <div class="af-dot d-blue">📊</div>
+              <div class="af-txt"><div class="af-title">Yield forecast updated</div><div class="af-desc">South Orchard: 3.2t projected</div><div class="af-time">1 day ago</div></div>
+            </div>
+            <div class="af-item">
+              <div class="af-dot d-green">✅</div>
+              <div class="af-txt"><div class="af-title">Harvest complete</div><div class="af-desc">North Field wheat — 2.4t collected</div><div class="af-time">2 days ago</div></div>
+            </div>
+            <div class="af-item">
+              <div class="af-dot d-red">🌧️</div>
+              <div class="af-txt"><div class="af-title">Rain event logged</div><div class="af-desc">62mm rainfall across all fields</div><div class="af-time">3 days ago</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 2: 3 Charts -->
+      <div class="section-row" style="margin-top:8px"><div class="section-title">Field Intelligence</div></div>
+      <div class="charts-r2">
+        <div class="chart-card">
+          <div class="cc-header">
+            <div><div class="cc-title">Crop Distribution</div><div class="cc-sub">Land use by crop type</div></div>
+            <span class="cc-badge badge-green">3 Crops</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cropDistChart" height="200"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="cc-header">
+            <div><div class="cc-title">Weekly Irrigation</div><div class="cc-sub">Water applied per day (mm)</div></div>
+            <span class="cc-badge badge-blue">This Week</span>
+          </div>
+          <div class="chart-wrap"><canvas id="irrigChart" height="200"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="cc-header">
+            <div><div class="cc-title">Field Health Radar</div><div class="cc-sub">Key metrics across all fields</div></div>
+            <span class="cc-badge badge-amber">Avg Score</span>
+          </div>
+          <div class="chart-wrap"><canvas id="healthRadar" height="200"></canvas></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">⚙ Settings</div>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="mf">
+      <label>Full Name</label>
+      <input id="sName" type="text" placeholder="e.g. John Doe">
+    </div>
+    <div class="mf">
+      <label>Email</label>
+      <input id="sEmail" type="email" placeholder="you@example.com">
+    </div>
+    <div class="mf">
+      <label>Farm Name</label>
+      <input id="sFarm" type="text" placeholder="e.g. Green Acres Farm">
+    </div>
+    <div class="mf">
+      <label>Location</label>
+      <input id="sLocation" type="text" placeholder="e.g. Karnataka, India">
+    </div>
+    <button class="modal-save" onclick="saveSettings()">Save Changes</button>
+    <div class="modal-msg" id="settingsMsg">Settings saved successfully!</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // ── AUTH GUARD ──
+  const user = JSON.parse(localStorage.getItem('sf_user') || 'null');
+  if (!user || user.role !== 'farmer') location.href = 'login.html';
+
+  // ── INIT UI ──
+  function initUI() {
+    const name  = user.name  || 'Farmer';
+    const email = user.email || '—';
+    const farm  = user.farmName || '';
+
+    document.getElementById('sbName').textContent    = name;
+    document.getElementById('sbEmail').textContent   = email;
+    document.getElementById('sbAvatar').textContent  = name[0].toUpperCase();
+    document.getElementById('topGreeting').textContent = getGreeting(name);
+    document.getElementById('topDate').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    // Pre-fill settings
+    document.getElementById('sName').value     = name;
+    document.getElementById('sEmail').value    = email;
+    document.getElementById('sFarm').value     = farm;
+    document.getElementById('sLocation').value = user.location || '';
+  }
+
+  function getGreeting(name) {
+    const h = new Date().getHours();
+    const prefix = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    return prefix + ', ' + name + ' 🌱';
+  }
+
+  // ── LOGOUT ──
+  function doLogout() {
+    if (!confirm('Are you sure you want to log out?')) return;
+    localStorage.removeItem('sf_user');
+    location.href = 'login.html';
+  }
+
+  // ── SETTINGS ──
+  function openSettings()  { document.getElementById('settingsModal').className = 'modal-bg open'; }
+  function closeSettings() { document.getElementById('settingsModal').className = 'modal-bg'; }
+  function saveSettings() {
+    user.name     = document.getElementById('sName').value.trim()     || user.name;
+    user.email    = document.getElementById('sEmail').value.trim()    || user.email;
+    user.farmName = document.getElementById('sFarm').value.trim();
+    user.location = document.getElementById('sLocation').value.trim();
+    localStorage.setItem('sf_user', JSON.stringify(user));
+    document.getElementById('sbName').textContent  = user.name;
+    document.getElementById('sbEmail').textContent = user.email;
+    document.getElementById('sbAvatar').textContent = user.name[0].toUpperCase();
+    document.getElementById('topGreeting').textContent = getGreeting(user.name);
+    const msg = document.getElementById('settingsMsg');
+    msg.className = 'modal-msg ok';
+    setTimeout(() => { msg.className = 'modal-msg'; closeSettings(); }, 1800);
+  }
+  document.getElementById('settingsModal').addEventListener('click', function(e) {
+    if (e.target === this) closeSettings();
+  });
+
+  // ── CHARTS ──
+  const chartDefaults = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { font: { family: 'DM Sans', size: 12 }, color: '#64748b', boxWidth: 12, padding: 14 } },
+      tooltip: { backgroundColor: '#0f172a', titleFont: { family: 'DM Sans', size: 12 }, bodyFont: { family: 'DM Sans', size: 12 }, padding: 10, cornerRadius: 8 }
+    }
+  };
+  const gridColor = 'rgba(0,0,0,0.05)';
+  const tickColor = '#94a3b8';
+  const axisFont  = { family: 'DM Sans', size: 11 };
+
+  // 1. Yield & Revenue Trend (dual-axis line)
+  new Chart(document.getElementById('yieldRevChart'), {
+    type: 'line',
+    data: {
+      labels: ['January','February','March','April','May','June'],
+      datasets: [
+        {
+          label: 'Revenue (₹000)',
+          data: [85, 92, 105, 118, 112, 125],
+          borderColor: '#16a34a',
+          backgroundColor: 'rgba(22,163,74,0.1)',
+          tension: 0.4, pointRadius: 5, pointBackgroundColor: '#fff',
+          pointBorderWidth: 2, pointBorderColor: '#16a34a',
+          yAxisID: 'y1', fill: true
+        },
+        {
+          label: 'Yield (tonnes)',
+          data: [1.6, 1.8, 2.0, 2.2, 2.1, 2.4],
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245,158,11,0.08)',
+          tension: 0.4, pointRadius: 5, pointBackgroundColor: '#fff',
+          pointBorderWidth: 2, pointBorderColor: '#f59e0b',
+          yAxisID: 'y2', fill: false
+        }
+      ]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { color: tickColor, font: axisFont } },
+        y1: { position: 'left',  grid: { color: gridColor }, ticks: { color: tickColor, font: axisFont, callback: v => '₹' + v + 'K' }, title: { display: true, text: 'Revenue (₹K)', color: '#16a34a', font: axisFont } },
+        y2: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: tickColor, font: axisFont, callback: v => v + 't' }, title: { display: true, text: 'Yield (t)', color: '#f59e0b', font: axisFont } }
+      }
+    }
+  });
+
+  // 2. Crop Distribution (Doughnut)
+  new Chart(document.getElementById('cropDistChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Wheat', 'Grapes', 'Apples', 'Maize', 'Others'],
+      datasets: [{
+        data: [35, 22, 28, 10, 5],
+        backgroundColor: ['#16a34a','#4ade80','#86efac','#bbf7d0','#d1fae5'],
+        borderWidth: 3, borderColor: '#fff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      ...chartDefaults,
+      cutout: '65%',
+      plugins: {
+        ...chartDefaults.plugins,
+        legend: { position: 'bottom', labels: { font: { family: 'DM Sans', size: 11 }, color: '#64748b', boxWidth: 10, padding: 10 } }
+      }
+    }
+  });
+
+  // 3. Irrigation Bar Chart
+  new Chart(document.getElementById('irrigChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Water applied (mm)',
+        data: [45, 30, 62, 25, 78, 42, 38],
+        backgroundColor: 'rgba(22,163,74,0.75)',
+        borderColor: '#16a34a',
+        borderWidth: 1.5,
+        borderRadius: 7,
+        hoverBackgroundColor: '#16a34a'
+      }]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        x: { grid: { display: false }, ticks: { color: tickColor, font: axisFont } },
+        y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: axisFont, callback: v => v + 'mm' } }
+      }
+    }
+  });
+
+  // 4. Field Health Radar
+  new Chart(document.getElementById('healthRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['Moisture', 'pH Balance', 'Nutrients', 'Sunlight', 'Temperature', 'Yield'],
+      datasets: [
+        {
+          label: 'North Field',
+          data: [78, 85, 72, 90, 82, 88],
+          borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.15)',
+          pointBackgroundColor: '#16a34a', pointRadius: 3, borderWidth: 2
+        },
+        {
+          label: 'South Orchard',
+          data: [65, 78, 80, 88, 75, 82],
+          borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)',
+          pointBackgroundColor: '#f59e0b', pointRadius: 3, borderWidth: 2
+        }
+      ]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        r: {
+          beginAtZero: true, max: 100,
+          angleLines: { color: 'rgba(0,0,0,0.06)' },
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          pointLabels: { font: { family: 'DM Sans', size: 10 }, color: '#475569' },
+          ticks: { display: false }
+        }
+      }
+    }
+  });
+
+  initUI();
+</script>
+</body>
+</html>

@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Stackly Farm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── ROLE SWITCHER BAR ─────────────────────────────── */
+    .role-switcher {
+      position: sticky; top: 0; z-index: 200;
+      background: var(--dark);
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; padding: 10px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .role-switcher-label {
+      font-size: 12px; color: rgba(255,255,255,0.4);
+      font-weight: 600; letter-spacing: 0.5px; margin-right: 8px;
+    }
+    .rs-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 20px; border-radius: 99px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; border: none; transition: all 0.22s;
+    }
+    .rs-btn.farmer-off  { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.45); }
+    .rs-btn.farmer-on   { background: linear-gradient(135deg,#15803d,#22c55e); color: #fff; box-shadow: 0 4px 14px rgba(34,197,94,0.4); }
+    .rs-btn.agri-off    { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.45); }
+    .rs-btn.agri-on     { background: linear-gradient(135deg,#b45309,#f59e0b); color: #fff; box-shadow: 0 4px 14px rgba(245,158,11,0.4); }
+    .rs-divider         { width: 1px; height: 20px; background: rgba(255,255,255,0.1); margin: 0 4px; }
+
+    /* ── SHARED TOPBAR EXTRAS ──────────────────────────── */
+    .back-home-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.7);
+      cursor: pointer; transition: all 0.2s;
+      text-decoration: none;
+    }
+    .back-home-btn:hover { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.25); }
+
+    /* ── AGRI BUSINESS DASHBOARD ───────────────────────── */
+    .ab-tag-delivered  { background:rgba(34,197,94,.15);  color:#16a34a; }
+    .ab-tag-transit    { background:rgba(245,158,11,.15); color:#b45309; }
+    .ab-tag-processing { background:rgba(59,130,246,.15); color:#1d4ed8; }
+    .ab-tag-cancelled  { background:rgba(220,38,38,.15);  color:#dc2626; }
+    .ab-tag-instock    { background:rgba(34,197,94,.15);  color:#16a34a; }
+    .ab-tag-lowstock   { background:rgba(245,158,11,.15); color:#b45309; }
+
+    /* Agri sidebar accent */
+    #agri-dash .dashboard-sidebar { background: #1a0f00; }
+    #agri-dash .dashboard-sidebar .nav a.active { background: rgba(245,158,11,.18); color: #fde68a; }
+    #agri-dash .dashboard-sidebar .nav a:hover  { color: rgba(255,255,255,.85); }
+    #agri-dash .profile-avatar-visual { background: linear-gradient(135deg,#b45309,#f59e0b) !important; }
+    #agri-dash .role-pill { background: rgba(245,158,11,.18) !important; color: #fde68a !important; border-color: rgba(245,158,11,.3) !important; }
+
+    /* Agri KPI icon overrides */
+    #agri-dash .kpi-icon { background: linear-gradient(135deg,rgba(245,158,11,.18),rgba(245,158,11,.32)); color: #b45309; }
+    #agri-dash .kpi-card:hover .kpi-icon { background: linear-gradient(135deg,rgba(245,158,11,.28),rgba(245,158,11,.45)); }
+
+    /* Agri topbar welcome strip */
+    #agri-dash .dashboard-topbar { border-left: 4px solid #f59e0b; }
+
+    /* Agri summary pills */
+    #agri-dash .summary-pill strong { color: #f59e0b; }
+
+    /* Inventory grid */
+    .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 18px; margin-top: 16px; }
+    .inv-card  { background: var(--card-bg); border-radius: var(--radius); padding: 20px; border: 1px solid rgba(4,23,44,.07); transition: all .3s; position: relative; }
+    .inv-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+    /* Orders / market tables */
+    .ab-table { width:100%; border-collapse:collapse; }
+    .ab-table th { padding:10px 14px; text-align:left; font-size:12px; font-weight:700; color:var(--muted); border-bottom:1.5px solid rgba(4,23,44,.08); background:rgba(245,158,11,.04); }
+    .ab-table td { padding:11px 14px; font-size:13px; border-bottom:1px solid rgba(4,23,44,.05); vertical-align:middle; }
+    .ab-table tr:last-child td { border-bottom:none; }
+    .ab-table tr:hover td { background:rgba(245,158,11,.03); }
+
+    /* Market price row */
+    .mkt-row { display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid rgba(4,23,44,.06); }
+    .mkt-row:last-child { border-bottom:none; }
+    .mkt-price { font-family:var(--font-head); font-size:17px; font-weight:600; color:var(--dark); }
+    .mkt-chg   { font-size:11px; font-weight:700; padding:3px 9px; border-radius:99px; }
+    .chg-up   { background:rgba(34,197,94,.12); color:#15803d; }
+    .chg-down { background:rgba(220,38,38,.12);  color:#dc2626; }
+    .chg-flat { background:rgba(100,116,139,.1); color:#475569; }
+
+    /* 2-col chart grid */
+    .chart-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; }
+    @media(max-width:700px) { .chart-grid-2{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body class="dashboard-page">
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a class="nav-logo" href="index.html"><img src="image%20(1)%20(2).webp" alt="Site Logo" loading="lazy" decoding="async"></a>
+    <div class="hamburger"><span></span><span></span><span></span></div>
+  </nav>
+
+  <!-- ROLE SWITCHER -->
+  <div class="role-switcher" id="roleSwitcher">
+    <span class="role-switcher-label">Dashboard View:</span>
+    <button class="rs-btn farmer-on" id="rsBtnFarmer" onclick="switchDash('farmer')">🌾 Farmer</button>
+    <div class="rs-divider"></div>
+    <button class="rs-btn agri-off" id="rsBtnAgri" onclick="switchDash('agri_business')">🏢 Agri Business</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--                FARMER DASHBOARD                       -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div id="farmer-dash" class="dashboard-pro">
+
+    <div class="dashboard-header fade-up">
+      <div class="dashboard-header-left">
+        <div class="breadcrumb">Dashboard · Farmer</div>
+        <h2 class="dashboard-title">Farm Analytics Center</h2>
+        <div class="dashboard-sub">Real-time crop monitoring, field insights, and IoT sensor management</div>
+      </div>
+      <div class="topbar-actions">
+        <div id="farmerRolePill" class="role-pill">Farmer</div>
+        <!--<input id="dashSearch" class="search-input" placeholder="Search fields, sensors..." aria-label="Search">-->
+        <a href="index.html" class="back-home-btn"> Back to Home</a>
+        <button id="logoutBtn" class="btn btn-solid ripple-btn" style="padding:10px 18px;font-size:13px;">Logout</button>
+      </div>
+    </div>
+
+    <div class="dashboard-topbar card fade-up">
+      <div class="topbar-welcome">
+        <h3 id="welcome" class="dashboard-welcome">Welcome to Your Farm Dashboard</h3>
+        <p class="dashboard-welcome-sub">Monitor your fields in real-time, track sensor readings, and optimise farming operations with AI-powered insights.</p>
+      </div>
+      <div class="dashboard-visual-strip">
+        <img class="dashboard-mini-visual real-photo" src="https://images.unsplash.com/photo-1642952273588-ed6fa28870ac?fit=crop&fm=webp&q=40&w=400" alt="Farm monitoring" loading="lazy" decoding="async">
+        <img class="dashboard-mini-visual real-photo" src="https://images.unsplash.com/photo-1687199129802-3e4cc27baac0?fit=crop&fm=webp&q=40&w=400" alt="Agriculture" loading="lazy" decoding="async">
+      </div>
+      <div class="summary-pill-grid">
+        <div class="summary-pill fade-up delay-1"><strong>CR Fields</strong><span id="fieldsCount">—</span></div>
+        <div class="summary-pill fade-up delay-2"><strong>IOT Sensors</strong><span id="sensorCount">—</span></div>
+        <div class="summary-pill fade-up delay-3"><strong>OK Health</strong><span>92%</span></div>
+      </div>
+    </div>
+
+    <div class="dashboard-layout">
+      <aside class="dashboard-sidebar zoom-in">
+        <div class="profile">
+          <div class="profile-avatar-visual">SF</div>
+          <div>
+            <div style="font-weight:700" id="farmerName">Farmer</div>
+            <div style="font-size:13px;color:var(--muted)" id="sidebarEmail">—</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#overview" class="active" data-tab="overview">BI Overview</a>
+          <!--<a href="#fields"   data-tab="fields">CR My Fields</a>-->
+          <!--<a href="#sensors"  data-tab="sensors">IOT Sensors</a>-->
+          <a href="#reports"  data-tab="reports">UP Reports</a>
+          <a href="#settings" data-tab="settings">Settings</a>
+          <!--<a href="contact.html">MSG Support</a>-->
+          <a href="index.html" style="margin-top:12px;color:var(--g400);font-weight:700">Back to Home</a>
+          <a href="index.html" id="sidebarLogout" style="color:var(--accent);font-weight:700">OUT Logout</a>
+        </nav>
+      </aside>
+
+      <main class="dashboard-main">
+
+        <!-- FARMER: Overview -->
+        <div id="tab-overview" class="tab-pane active">
+          <section class="kpi-grid">
+            <div class="kpi-card fade-up delay-1">
+              <div class="kpi-icon">CR</div>
+              <div><div class="kpi-value dashboard-counter" data-target="3" id="totalFarms">0</div><div class="kpi-label">Total Farms</div></div>
+            </div>
+            <div class="kpi-card fade-up delay-2">
+              <div class="kpi-icon">IOT</div>
+              <div><div class="kpi-value dashboard-counter" data-target="12" id="activeSensors">0</div><div class="kpi-label">Active Sensors</div></div>
+            </div>
+            <div class="kpi-card fade-up delay-3">
+              <div class="kpi-icon">UP</div>
+              <div><div class="kpi-value dashboard-counter" data-target="2.4" data-suffix="t" id="monthlyYield">0</div><div class="kpi-label">Monthly Yield</div></div>
+            </div>
+            <div class="kpi-card fade-up delay-4">
+              <div class="kpi-icon">TM</div>
+              <div><div class="kpi-value dashboard-counter" data-target="7" id="connectedUsers">0</div><div class="kpi-label">Team Members</div></div>
+            </div>
+          </section>
+
+          <div class="main-grid">
+            <div class="dashboard-column-left">
+              <div class="panel fade-up">
+                <div class="card-header">
+                  <div><h3>Yield Trend</h3><div class="card-subtitle">Monthly production (tonnes)</div></div>
+                  <button id="toggleYield" class="btn btn-ghost ripple-btn">Range</button>
+                </div>
+                <div class="chart-wrap"><canvas id="yieldChart"></canvas></div>
+              </div>
+
+              <div class="panel fade-up">
+                <div class="card-header">
+                  <div><h3>Sensor Activity</h3><div class="card-subtitle">Active sensor counts by type</div></div>
+                </div>
+                <div class="chart-wrap"><canvas id="sensorChart"></canvas></div>
+              </div>
+
+              <!-- Extra charts row -->
+              <div class="chart-grid-2">
+                <div class="panel fade-up">
+                  <div class="card-header"><div><h3>Crop Distribution</h3><div class="card-subtitle">Acreage by crop</div></div></div>
+                  <div class="chart-wrap" style="height:200px"><canvas id="cropDistChart"></canvas></div>
+                </div>
+                <div class="panel fade-up">
+                  <div class="card-header"><div><h3>Field Health Radar</h3><div class="card-subtitle">Avg field metrics</div></div></div>
+                  <div class="chart-wrap" style="height:200px"><canvas id="cropHealthChart"></canvas></div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="dashboard-column-right">
+              <div class="panel fade-up delay-3">
+                <h4>Activity Feed</h4>
+                <div id="activityFeed" class="activity-list"></div>
+              </div>
+              <div class="panel fade-up delay-4">
+                <h4>Quick Actions</h4>
+                <div class="quick-actions">
+                  <button class="btn btn-ghost ripple-btn" id="openContact2">Contact Support</button>
+                  <button class="btn btn-solid ripple-btn" id="viewReports2" style="background:var(--g400);color:var(--white)">View Reports</button>
+                  <button class="btn btn-ghost ripple-btn" id="exportReport2">Export CSV</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- FARMER: Fields -->
+        <div id="tab-fields" class="tab-pane">
+          <div class="form-panel fade-up">
+            <div class="form-panel-header"><h3>CR Register New Field</h3><p>Add a new field to your farm</p></div>
+            <form id="addFieldForm" class="form-grid">
+              <div class="auth-form-group"><label class="form-label">Field Name *</label><input type="text" id="fName" class="form-input" placeholder="e.g. East Valley" required></div>
+              <div class="auth-form-group"><label class="form-label">Crop Type *</label><input type="text" id="fCrop" class="form-input" placeholder="e.g. Barley" required></div>
+              <div class="auth-form-group"><label class="form-label">Area (Acres) *</label><input type="number" id="fArea" class="form-input" placeholder="e.g. 10" min="1" required></div>
+              <div class="auth-form-group">
+                <label class="form-label">Status *</label>
+                <!-- <select id="fStatus" class="form-input" required>
+                  <option value="">Select status...</option>
+                  <option value="growing">Growing</option>
+                  <option value="dry">Dry (Needs Irrigation)</option>
+                  <option value="harvested">Harvested</option>
+                </select> -->
+              </div>
+              <div style="grid-column:1/-1"><button type="submit" class="btn btn-solid ripple-btn" style="padding:12px 24px;width:100%;font-size:14px;font-weight:600;">ADD Create Field</button></div>
+            </form>
+          </div>
+          <div class="panel fade-up">
+            <div class="card-header"><div><h3>LOG My Fields</h3><div class="card-subtitle">Monitor all active fields and crop status</div></div></div>
+            <div id="fieldsGrid" class="fields-grid"></div>
+          </div>
+        </div>
+
+        <!-- FARMER: Sensors -->
+        <div id="tab-sensors" class="tab-pane">
+          <div class="form-panel fade-up">
+            <div class="form-panel-header"><h3>IOT Provision New IoT Sensor</h3><p>Deploy a sensor to collect real-time field data</p></div>
+            <form id="addSensorForm" class="form-grid">
+              <div class="auth-form-group"><label class="form-label">Sensor Name *</label><input type="text" id="sName" class="form-input" placeholder="e.g. Moisture C3" required></div>
+              <div class="auth-form-group">
+                <label class="form-label">Sensor Type *</label>
+                <select id="sType" class="form-input" required>
+                  <option value="">Select sensor type...</option>
+                  <option value="Moisture">Soil Moisture</option>
+                  <option value="Temperature">Temperature</option>
+                  <option value="Humidity">Humidity</option>
+                  <option value="pH">Soil pH</option>
+                  <option value="Light">Light Level</option>
+                </select>
+              </div>
+              <div class="auth-form-group"><label class="form-label">Bind to Field *</label><select id="sFieldBind" class="form-input" required></select></div> 
+              <!-- <div class="auth-form-group">
+                 <label class="form-label">Initial Status *</label>
+                <select id="sStatus" class="form-input" required>
+                  <option value="">Select status...</option>
+                  <option value="active">Active</option>
+                  <option value="warning">Warning</option>
+                  <option value="offline">Offline</option>
+                </select>
+              </div>--->
+              <div style="grid-column:1/-1"><button type="submit" class="btn btn-solid ripple-btn" style="padding:12px 24px;width:100%;font-size:14px;font-weight:600;">OK Provision Sensor</button></div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+              <div><h3>IoT Sensor Network</h3><div class="card-subtitle">Real-time telemetry nodes</div></div>
+              <div style="display:flex;align-items:center;gap:16px;">
+                <div class="telemetry-status"><span id="telemetryDot" class="telemetry-dot"></span><span>Live Telemetry</span></div>
+                <button id="btnSimulate" class="btn btn-ghost ripple-btn" style="padding:10px 18px;font-size:13px;">Simulate Readings</button>
+              </div>
+            </div>
+            <div id="sensorsGrid" class="sensors-grid"></div>
+          </div>
+        </div>
+
+        <!-- FARMER: Reports -->
+        <div id="tab-reports" class="tab-pane">
+          <div class="panel">
+            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
+              <div><h3>Platform Reports & Logs</h3><div class="card-subtitle">Crop analytics, harvest datasets, CSV export</div></div>
+              <button id="btnExportReports" class="btn btn-solid ripple-btn" style="padding:12px 20px;font-size:13px;background:var(--g400);color:var(--white)">Export CSV</button>
+            </div>
+            <!--<div class="reports-filter-row">
+              <div class="auth-form-group" style="margin-bottom:0;flex:1;min-width:180px;"><label class="form-label" style="font-size:12px;">Filter Field</label><select id="repFilterField" class="form-input" style="padding:10px 14px;"><option value="all">All Fields</option></select></div>
+              <div class="auth-form-group" style="margin-bottom:0;flex:1;min-width:180px;"><label class="form-label" style="font-size:12px;">Filter Crop</label><select id="repFilterCrop" class="form-input" style="padding:10px 14px;"><option value="all">All Crops</option></select></div>
+              <div class="auth-form-group" style="margin-bottom:0;flex:1;min-width:180px;"><label class="form-label" style="font-size:12px;">Filter Date</label><input type="date" id="repFilterDate" class="form-input" style="padding:10px 14px;"></div>
+            </div>-->
+            <div class="reports-table-wrap">
+              <table class="reports-table">
+                <thead><tr><th>Date</th><th>Field Name</th><th>Crop</th><th>Soil Moisture</th><th>Yield Forecast</th><th>Status</th></tr></thead>
+                <tbody id="reportsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- FARMER: Settings -->
+        <div id="tab-settings" class="tab-pane">
+          <div class="form-panel settings-pane">
+            <h3>SET Account Settings</h3>
+            <p class="dashboard-welcome-sub" style="margin-bottom:24px;">Configure your farm details, profile, and system preferences.</p>
+            <form id="settingsDashboardForm" style="display:grid;gap:16px;">
+              <div class="auth-form-group"><label class="form-label">Farmer Full Name</label><input id="dsFullName" class="form-input" type="text" placeholder="John Doe" required></div>
+              <div class="auth-form-group"><label class="form-label">Email Address</label><input id="dsEmail" class="form-input" type="email" placeholder="you@example.com" required></div>
+              <div class="auth-form-group"><label class="form-label">Farm / Business Name</label><input id="dsFarmName" class="form-input" type="text" placeholder="e.g. Green Acres" required></div>
+              <div class="auth-form-group">
+                <label class="form-label">Operational Role</label>
+                <!--<select id="dsRole" class="form-input" required>
+                  <option value="farmer">Farmer</option>
+                  <option value="agri_business">Agri Business</option>
+                  <option value="consultant">Agricultural Consultant</option>
+                  <option value="investor">Investor</option>
+                  <option value="other">Other</option>
+                </select>-->
+              </div>
+              <div style="display:flex;gap:12px;margin-top:8px;"><button type="submit" class="btn btn-solid ripple-btn" style="padding:14px 28px;">Save Settings</button></div>
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div><!-- /farmer-dash -->
+
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!--              AGRI BUSINESS DASHBOARD                  -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div id="agri-dash" class="dashboard-pro" style="display:none">
+
+    <div class="dashboard-header fade-up">
+      <div class="dashboard-header-left">
+        <div class="breadcrumb">Dashboard · Agri Business</div>
+        <h2 class="dashboard-title">Agri Business Hub</h2>
+        <div class="dashboard-sub">Supply chain management, commodity market intelligence &amp; business analytics</div>
+      </div>
+      <div class="topbar-actions">
+        <div id="agriRolePill" class="role-pill">Agri Business</div>
+        <!-- <input class="search-input" placeholder="Search orders, products..." aria-label="Search"> -->
+        <a href="index.html" class="back-home-btn">Back to Home</a>
+        <button id="abLogoutBtn" class="btn btn-solid ripple-btn" style="padding:10px 18px;font-size:13px;">Logout</button>
+      </div>
+    </div>
+
+    <div class="dashboard-topbar card fade-up">
+      <div class="topbar-welcome">
+        <h3 id="abWelcome" class="dashboard-welcome">Welcome to Agri Business Hub</h3>
+        <p class="dashboard-welcome-sub">Manage your supply chain, track commodity prices, monitor warehouse inventory, and grow with real-time market intelligence.</p>
+      </div>
+      <div class="dashboard-visual-strip">
+        <img class="dashboard-mini-visual real-photo" src="https://images.unsplash.com/photo-1542223189-67a03fa0f0bd?fit=crop&fm=webp&q=40&w=400" alt="Supply chain" loading="lazy" decoding="async">
+        <img class="dashboard-mini-visual real-photo" src="https://images.unsplash.com/photo-1586771107445-d3ca888129ff?fit=crop&fm=webp&q=40&w=400" alt="Market intel" loading="lazy" decoding="async">
+      </div>
+      <div class="summary-pill-grid">
+        <div class="summary-pill fade-up delay-1"><strong>REV Revenue</strong><span id="abRevPill">₹4.2L</span></div>
+        <!-- <div class="summary-pill fade-up delay-2"><strong>ORD Orders</strong><span id="abOrdersPill">6</span></div> -->
+        <div class="summary-pill fade-up delay-3"><strong>MKT Index</strong><span>142</span></div>
+      </div>
+    </div>
+
+    <div class="dashboard-layout">
+      <aside class="dashboard-sidebar zoom-in">
+        <div class="profile">
+          <div class="profile-avatar-visual" style="background:linear-gradient(135deg,#b45309,#f59e0b)">AB</div>
+          <div>
+            <div style="font-weight:700" id="abName">Agri Business</div>
+            <div style="font-size:13px;color:var(--muted)" id="abSidebarEmail">—</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#ab-overview"   class="active" data-abtab="ab-overview">BI Overview</a>
+          <a href="#ab-inventory"  data-abtab="ab-inventory">BOX Inventory</a>
+          <!--<a href="#ab-orders"     data-abtab="ab-orders">ORD Orders</a>-->
+          <!--<a href="#ab-market"     data-abtab="ab-market">MKT Market Intel</a>-->
+          <!--<a href="#ab-settings"   data-abtab="ab-settings">SET Settings</a>-->
+          <a href="contact.html">Support</a>
+          <a href="index.html" style="margin-top:12px;color:#fde68a;font-weight:700">Back to Home</a>
+          <a href="index.html" id="abSidebarLogout" style="color:var(--accent);font-weight:700">OUT Logout</a>
+        </nav>
+      </aside>
+
+      <main class="dashboard-main">
+
+        <!-- AB: Overview -->
+        <div id="tab-ab-overview" class="tab-pane active">
+          <section class="kpi-grid">
+            <div class="kpi-card fade-up delay-1">
+              <div class="kpi-icon">REV</div>
+              <div><div class="kpi-value">₹4.2L</div><div class="kpi-label">Monthly Revenue</div></div>
+            </div>
+            <div class="kpi-card fade-up delay-2">
+              <div class="kpi-icon">ORD</div>
+              <div><div class="kpi-value dashboard-counter" data-target="28" id="abActiveOrders">0</div><div class="kpi-label">Active Orders</div></div>
+            </div>
+            <div class="kpi-card fade-up delay-3">
+              <div class="kpi-icon">MKT</div>
+              <div><div class="kpi-value dashboard-counter" data-target="142" id="abMarketIdx">0</div><div class="kpi-label">Market Index</div></div>
+            </div>
+            <div class="kpi-card fade-up delay-4">
+              <div class="kpi-icon">NET</div>
+              <div><div class="kpi-value dashboard-counter" data-target="15" id="abPartners">0</div><div class="kpi-label">Partner Networks</div></div>
+            </div>
+          </section>
+
+          <div class="main-grid">
+            <div class="dashboard-column-left">
+              <div class="panel fade-up">
+                <div class="card-header">
+                  <div><h3>Revenue Trend</h3><div class="card-subtitle">Monthly revenue in ₹ Lakhs (Jan–Jul)</div></div>
+                </div>
+                <div class="chart-wrap"><canvas id="abRevenueChart"></canvas></div>
+              </div>
+
+              <div class="panel fade-up">
+                <div class="card-header">
+                  <div><h3>Commodity Price Index</h3><div class="card-subtitle">₹ per quintal — Wheat, Rice, Maize</div></div>
+                </div>
+                <div class="chart-wrap"><canvas id="abMarketChart"></canvas></div>
+              </div>
+
+              <div class="chart-grid-2">
+                <div class="panel fade-up">
+                  <div class="card-header"><div><h3>Order Status</h3><div class="card-subtitle">Fulfillment breakdown</div></div></div>
+                  <div class="chart-wrap" style="height:200px"><canvas id="abOrderChart"></canvas></div>
+                </div>
+                <div class="panel fade-up">
+                  <div class="card-header"><div><h3>Top Products</h3><div class="card-subtitle">Revenue by commodity (₹K)</div></div></div>
+                  <div class="chart-wrap" style="height:200px"><canvas id="abProductChart"></canvas></div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="dashboard-column-right">
+              <div class="panel fade-up delay-3">
+                <h4>Business Activity</h4>
+                <div id="abActivityFeed" class="activity-list">
+                  <div class="activity-item"><strong>Order</strong> · ORD-2845 delivered to FreshMart — 3h ago</div>
+                  <div class="activity-item"><strong>Inventory</strong> · Low stock: Pesticide Mix (45L left) — 6h ago</div>
+                  <div class="activity-item"><strong>Market</strong> · Soybean +3.1% — ₹4,600/quintal — 12h ago</div>
+                  <div class="activity-item"><strong>Order</strong> · ORD-2843 processing — 200 bags Rice — 1d ago</div>
+                </div>
+              </div>
+              <div class="panel fade-up delay-4">
+                <h4>Market Prices</h4>
+                <div>
+                  <div class="mkt-row"><div><div style="font-size:13px;font-weight:600;color:var(--dark)">🌾 Wheat</div><div style="font-size:11px;color:var(--muted)">Per Quintal</div></div><div style="text-align:right"><div class="mkt-price">₹2,250</div><span class="mkt-chg chg-up">▲ +2.3%</span></div></div>
+                  <div class="mkt-row"><div><div style="font-size:13px;font-weight:600;color:var(--dark)">🍚 Basmati Rice</div><div style="font-size:11px;color:var(--muted)">Per Quintal</div></div><div style="text-align:right"><div class="mkt-price">₹8,400</div><span class="mkt-chg chg-down">▼ -0.8%</span></div></div>
+                  <div class="mkt-row"><div><div style="font-size:13px;font-weight:600;color:var(--dark)">🌽 Maize</div><div style="font-size:11px;color:var(--muted)">Per Quintal</div></div><div style="text-align:right"><div class="mkt-price">₹1,850</div><span class="mkt-chg chg-up">▲ +1.2%</span></div></div>
+                  <div class="mkt-row"><div><div style="font-size:13px;font-weight:600;color:var(--dark)">🫘 Soybean</div><div style="font-size:11px;color:var(--muted)">Per Quintal</div></div><div style="text-align:right"><div class="mkt-price">₹4,600</div><span class="mkt-chg chg-up">▲ +3.1%</span></div></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- AB: Inventory -->
+        <div id="tab-ab-inventory" class="tab-pane">
+          <div class="form-panel fade-up">
+            <div class="form-panel-header"><h3>BOX Add Inventory Item</h3><p>Register new stock to your warehouse</p></div>
+            <form id="addInventoryForm" class="form-grid">
+              <div class="auth-form-group"><label class="form-label">Product Name *</label><input type="text" id="invName" class="form-input" placeholder="e.g. Basmati Rice" required></div>
+              <div class="auth-form-group">
+                <!--<label class="form-label">Category *</label>
+                <select id="invCategory" class="form-input" required>
+                  <option value="">Select...</option>
+                  <option value="Grain">Grain / Cereal</option>
+                  <option value="Input">Farm Input</option>
+                  <option value="Seeds">Seeds</option>
+                  <option value="Chemical">Agri Chemical</option>
+                  <option value="Produce">Fresh Produce</option>
+                </select>
+              </div>-->
+              <div class="auth-form-group"><label class="form-label">Quantity *</label><input type="number" id="invQty" class="form-input" placeholder="e.g. 500" min="1" required></div>
+              <div class="auth-form-group"><label class="form-label">Unit *</label><input type="text" id="invUnit" class="form-input" placeholder="e.g. Bags (50kg)" required></div>
+              <div class="auth-form-group"><label class="form-label">Price per Unit (₹) *</label><input type="number" id="invPrice" class="form-input" placeholder="e.g. 4200" min="1" required></div>
+              <div class="auth-form-group">
+                <label class="form-label">Stock Status *</label>
+                <!--<select id="invStatus" class="form-input" required>
+                  <option value="">Select...</option>
+                  <option value="in-stock">In Stock</option>
+                  <option value="low-stock">Low Stock</option>
+                  <option value="out-stock">Out of Stock</option>
+                </select>-->
+              </div>
+              <div style="grid-column:1/-1"><button type="submit" class="btn btn-solid ripple-btn" style="padding:12px 24px;width:100%;font-size:14px;font-weight:600;background:var(--accent);color:var(--dark)">ADD Add to Inventory</button></div>
+            </form>
+          </div>
+          <div class="panel fade-up">
+            <div class="card-header"><div><h3>Warehouse Inventory</h3><div class="card-subtitle">Current stock levels</div></div></div>
+            <div id="inventoryGrid" class="inv-grid"></div>
+          </div>
+        </div>
+
+        <!-- AB: Orders -->
+        <div id="tab-ab-orders" class="tab-pane">
+          <div class="panel fade-up">
+            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
+              <div><h3>Supply Chain Orders</h3><div class="card-subtitle">Manage buyer orders, fulfillment, and delivery</div></div>
+              <button id="abExportOrders" class="btn btn-solid ripple-btn" style="padding:12px 20px;font-size:13px;background:var(--accent);color:var(--dark)">Export CSV</button>
+            </div>
+            <div class="reports-filter-row">
+              <div class="auth-form-group" style="margin-bottom:0;flex:1;min-width:180px;"><label class="form-label" style="font-size:12px;">Filter Status</label><select id="orderFilterStatus" class="form-input" style="padding:10px 14px;"><option value="all">All</option><option value="delivered">Delivered</option><option value="transit">In Transit</option><option value="processing">Processing</option><option value="cancelled">Cancelled</option></select></div>
+              <div class="auth-form-group" style="margin-bottom:0;flex:1;min-width:180px;"><label class="form-label" style="font-size:12px;">Filter Date</label><input type="date" id="orderFilterDate" class="form-input" style="padding:10px 14px;"></div>
+            </div>
+            <div class="reports-table-wrap">
+              <table class="ab-table">
+                <thead><tr><th>Order #</th><th>Buyer</th><th>Product</th><th>Qty</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- AB: Market Intel -->
+        <div id="tab-ab-market" class="tab-pane">
+          <div class="panel fade-up">
+            <div class="card-header" style="margin-bottom:20px;"><div><h3>Market Intelligence</h3><div class="card-subtitle">Live commodity prices — APMC & National Markets</div></div></div>
+            <div class="chart-wrap" style="height:240px;margin-bottom:24px;"><canvas id="abMarketBarChart"></canvas></div>
+            <div class="reports-table-wrap">
+              <table class="ab-table">
+                <thead><tr><th>Commodity</th><th>Price</th><th>Unit</th><th>Change %</th><th>Trend</th></tr></thead>
+                <tbody id="marketTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- AB: Settings -->
+        <div id="tab-ab-settings" class="tab-pane">
+          <div class="form-panel settings-pane">
+            <h3>SET Business Settings</h3>
+            <p class="dashboard-welcome-sub" style="margin-bottom:24px;">Manage your business profile, GSTIN, and account preferences.</p>
+            <form id="abSettingsForm" style="display:grid;gap:16px;">
+              <div class="auth-form-group"><label class="form-label">Full Name *</label><input id="abFullName" class="form-input" type="text" placeholder="John Doe" required></div>
+              <div class="auth-form-group"><label class="form-label">Email Address *</label><input id="abEmail" class="form-input" type="email" placeholder="you@example.com" required></div>
+              <div class="auth-form-group"><label class="form-label">Business Name *</label><input id="abBizName" class="form-input" type="text" placeholder="e.g. AgroVision Pvt Ltd" required></div>
+              <div class="auth-form-group"><label class="form-label">GSTIN</label><input id="abGstin" class="form-input" type="text" placeholder="e.g. 29ABCDE1234F1Z5" maxlength="15"></div>
+              <div class="auth-form-group">
+                <label class="form-label">Business Type</label>
+                <select id="abBizType" class="form-input">
+                  <option value="agri_business">Agri Business</option>
+                  <option value="trader">Commodity Trader</option>
+                  <option value="exporter">Exporter</option>
+                  <option value="processor">Food Processor</option>
+                  <option value="distributor">Distributor</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:12px;margin-top:8px;"><button type="submit" class="btn btn-solid ripple-btn" style="padding:14px 28px;background:var(--accent);color:var(--dark)">Save Settings</button></div>
+            </form>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div><!-- /agri-dash -->
+
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <a class="footer-logo" href="index.html"><img src="image%20(1)%20(2).webp" alt="Site Logo" loading="lazy" decoding="async"></a>
+        <div class="footer-desc">Premium agriculture solutions for smart farming, organic production, and sustainable future growth.</div>
+        <div class="footer-socials">
+          <a class="footer-social" href="404.html">𝕏</a>
+          <a class="footer-social" href="404.html">in</a>
+          <a class="footer-social" href="404.html">f</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Contact</div>
+        <ul class="footer-links" style="gap:12px">
+          <li style="color:rgba(255,255,255,.5);font-size:14px">LOC Bangalore, Karnataka, India</li>
+          <li style="color:rgba(255,255,255,.5);font-size:14px">TEL +91 98881 55661</li>
+          <li style="color:rgba(255,255,255,.5);font-size:14px">MSG hello@stackly.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Stackly Farm. All Rights Reserved.</span>
+      <span>Smart Agriculture Solutions</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+  (function(){
+    'use strict';
+
+    // ── STATE ─────────────────────────────────────────────
+    let user = null;
+    let activeDash = 'farmer'; // 'farmer' | 'agri_business'
+
+    let fields=[], sensors=[], activities=[], logs=[];
+    let inventory=[], orders=[], marketPrices=[], abActivities=[];
+
+    // Farmer chart instances
+    let yieldChartInst=null, sensorChartInst=null, cropDistInst=null, healthRadarInst=null;
+    // Agri chart instances
+    let abRevInst=null, abMktInst=null, abOrdInst=null, abProdInst=null, abBarInst=null;
+
+    // ── LOAD DATA ─────────────────────────────────────────
+    function loadData(){
+      try {
+        const ru = localStorage.getItem('stackly_user');
+        if (!ru){ window.location.href='auth.html?mode=login'; return; }
+        user = JSON.parse(ru);
+        activeDash = (user.role === 'agri_business') ? 'agri_business' : 'farmer';
+
+        // Farmer data
+        const rf = localStorage.getItem('stackly_fields');
+        fields = rf ? JSON.parse(rf) : [
+          {id:'f1',name:'North Field',   crop:'Wheat', area:12,health:94,moisture:48,status:'growing'},
+          {id:'f2',name:'Valley Vineyard',crop:'Grapes',area:8, health:89,moisture:35,status:'dry'},
+          {id:'f3',name:'South Orchard', crop:'Apples',area:15,health:91,moisture:52,status:'growing'}
+        ];
+        if (!rf) localStorage.setItem('stackly_fields', JSON.stringify(fields));
+
+        const rs = localStorage.getItem('stackly_sensors');
+        sensors = rs ? JSON.parse(rs) : [
+          {id:'s1',name:'Moisture A1',type:'Moisture',   reading:'48%', status:'active', fieldId:'f1'},
+          {id:'s2',name:'Temp A2',    type:'Temperature',reading:'24°C',status:'active', fieldId:'f1'},
+          {id:'s3',name:'Moisture B1',type:'Moisture',   reading:'35%', status:'warning',fieldId:'f2'},
+          {id:'s4',name:'pH B2',      type:'pH',         reading:'6.5', status:'active', fieldId:'f2'},
+          {id:'s5',name:'Moisture C1',type:'Moisture',   reading:'52%', status:'active', fieldId:'f3'},
+          {id:'s6',name:'Temp C2',    type:'Temperature',reading:'26°C',status:'active', fieldId:'f3'}
+        ];
+        if (!rs) localStorage.setItem('stackly_sensors', JSON.stringify(sensors));
+
+        const ra = localStorage.getItem('stackly_activities');
+        activities = ra ? JSON.parse(ra) : [
+          {id:'a1',category:'Support',text:'New ticket #4912 created',       time:'2 hours ago'},
+          {id:'a2',category:'Sensor', text:'Moisture low on Valley Vineyard',time:'5 hours ago'},
+          {id:'a3',category:'Report', text:'Monthly yield forecasts compiled',time:'1 day ago'}
+        ];
+        if (!ra) localStorage.setItem('stackly_activities', JSON.stringify(activities));
+
+        const rl = localStorage.getItem('stackly_logs');
+        logs = rl ? JSON.parse(rl) : [
+          {date:'2026-05-27',field:'North Field',   crop:'Wheat', moisture:'48%',yield:'2.4t',status:'Optimal'},
+          {date:'2026-05-26',field:'Valley Vineyard',crop:'Grapes',moisture:'35%',yield:'1.2t',status:'Irrigate'},
+          {date:'2026-05-26',field:'South Orchard', crop:'Apples',moisture:'52%',yield:'3.1t',status:'Optimal'},
+          {date:'2026-05-25',field:'North Field',   crop:'Wheat', moisture:'49%',yield:'2.3t',status:'Optimal'},
+          {date:'2026-05-24',field:'Valley Vineyard',crop:'Grapes',moisture:'37%',yield:'1.2t',status:'Optimal'},
+          {date:'2026-05-23',field:'South Orchard', crop:'Apples',moisture:'53%',yield:'3.0t',status:'Optimal'}
+        ];
+        if (!rl) localStorage.setItem('stackly_logs', JSON.stringify(logs));
+
+        // Agri data
+        const ri = localStorage.getItem('stackly_inventory');
+        inventory = ri ? JSON.parse(ri) : [
+          {id:'i1',name:'Basmati Rice',  category:'Grain',   quantity:500,unit:'Bags (50kg)', price:4200,status:'in-stock'},
+          {id:'i2',name:'Wheat Flour',   category:'Grain',   quantity:320,unit:'Bags (50kg)', price:2800,status:'in-stock'},
+          {id:'i3',name:'NPK Fertilizer',category:'Input',   quantity:150,unit:'Units (50kg)',price:1200,status:'low-stock'},
+          {id:'i4',name:'Hybrid Seeds',  category:'Seeds',   quantity:200,unit:'Packs (1kg)', price:850, status:'in-stock'},
+          {id:'i5',name:'Pesticide Mix', category:'Chemical',quantity:45, unit:'Liters',      price:380, status:'low-stock'}
+        ];
+        if (!ri) localStorage.setItem('stackly_inventory', JSON.stringify(inventory));
+
+        const ro = localStorage.getItem('stackly_orders');
+        orders = ro ? JSON.parse(ro) : [
+          {id:'o1',orderNum:'ORD-2845',buyer:'FreshMart Retail',   product:'Basmati Rice',  qty:100,amount:420000,status:'delivered', date:'2026-05-28'},
+          {id:'o2',orderNum:'ORD-2844',buyer:'Metro Cash & Carry', product:'Wheat Flour',   qty:60, amount:168000,status:'transit',   date:'2026-05-27'},
+          {id:'o3',orderNum:'ORD-2843',buyer:'Agro Exports Ltd',   product:'Basmati Rice',  qty:200,amount:840000,status:'processing',date:'2026-05-27'},
+          {id:'o4',orderNum:'ORD-2842',buyer:'Green Grocers Co',   product:'NPK Fertilizer',qty:30, amount:36000, status:'delivered', date:'2026-05-26'},
+          {id:'o5',orderNum:'ORD-2841',buyer:'Farm Direct Ltd',    product:'Hybrid Seeds',  qty:50, amount:42500, status:'cancelled', date:'2026-05-25'},
+          {id:'o6',orderNum:'ORD-2840',buyer:'Nature Fresh',       product:'Pesticide Mix', qty:20, amount:7600,  status:'delivered', date:'2026-05-24'}
+        ];
+        if (!ro) localStorage.setItem('stackly_orders', JSON.stringify(orders));
+
+        marketPrices = [
+          {commodity:'Wheat',         price:2250,unit:'Per Quintal',change:+2.3,trend:'up'},
+          {commodity:'Rice (Basmati)', price:8400,unit:'Per Quintal',change:-0.8,trend:'down'},
+          {commodity:'Maize',          price:1850,unit:'Per Quintal',change:+1.2,trend:'up'},
+          {commodity:'Soybean',        price:4600,unit:'Per Quintal',change:+3.1,trend:'up'},
+          {commodity:'Cotton',         price:6200,unit:'Per Quintal',change:-1.5,trend:'down'},
+          {commodity:'Sugarcane',      price:340, unit:'Per Quintal',change:0,   trend:'stable'}
+        ];
+      } catch(e){ console.error(e); }
+    }
+
+    function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+    // ── ROLE SWITCHER ─────────────────────────────────────
+    window.switchDash = function(role){
+      activeDash = role;
+      document.getElementById('farmer-dash').style.display = role === 'farmer'       ? '' : 'none';
+      document.getElementById('agri-dash').style.display   = role === 'agri_business'? '' : 'none';
+      document.getElementById('rsBtnFarmer').className = 'rs-btn ' + (role==='farmer'       ? 'farmer-on' : 'farmer-off');
+      document.getElementById('rsBtnAgri').className   = 'rs-btn ' + (role==='agri_business'? 'agri-on'   : 'agri-off');
+      window.dispatchEvent(new Event('resize'));
+      if(role==='farmer')       { runCounters(); }
+      else                       { runAbCounters(); }
+    };
+
+    // ── COUNTER ANIMATION ─────────────────────────────────
+    function animNum(el, target, suffix){
+      let s=0; const dur=1200;
+      const step=ts=>{
+        if(!s) s=ts;
+        const p=Math.min((ts-s)/dur,1);
+        const e=p===1?1:1-Math.pow(2,-10*p);
+        el.textContent = Number.isInteger(target) ? Math.floor(e*target)+suffix : (e*target).toFixed(1)+suffix;
+        if(p<1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+    function runCounters(){
+      document.querySelectorAll('#farmer-dash .dashboard-counter').forEach(el=>{
+        animNum(el, parseFloat(el.dataset.target||0), el.dataset.suffix||'');
+      });
+    }
+    function runAbCounters(){
+      document.querySelectorAll('#agri-dash .dashboard-counter').forEach(el=>{
+        animNum(el, parseFloat(el.dataset.target||0), el.dataset.suffix||'');
+      });
+    }
+
+    // ── FARMER: PROFILE ───────────────────────────────────
+    function renderFarmerProfile(){
+      const name = user.fullName || user.email || 'Farmer';
+      const el = n => document.getElementById(n);
+      if(el('welcome')) el('welcome').textContent = `Welcome, ${name}`;
+      if(el('farmerRolePill')) el('farmerRolePill').textContent = (user.role||'farmer').replace('_',' ');
+      if(el('farmerName'))   el('farmerName').textContent  = name;
+      if(el('sidebarEmail')) el('sidebarEmail').textContent = user.email||'—';
+      if(el('fieldsCount'))  el('fieldsCount').textContent  = fields.length;
+      if(el('sensorCount'))  el('sensorCount').textContent  = sensors.length;
+      if(el('dsFullName'))   el('dsFullName').value = user.fullName||'';
+      if(el('dsEmail'))      el('dsEmail').value    = user.email||'';
+      if(el('dsFarmName'))   el('dsFarmName').value = user.farmName||'';
+      if(el('dsRole'))       el('dsRole').value     = user.role||'farmer';
+      // Update KPI targets
+      const tf=el('totalFarms'); if(tf) tf.dataset.target=fields.length;
+      const as=el('activeSensors'); if(as) as.dataset.target=sensors.filter(s=>s.status==='active').length;
+      const my=el('monthlyYield'); if(my){ const a=fields.reduce((x,f)=>x+parseFloat(f.area||0),0); my.dataset.target=(a*.16).toFixed(1); my.dataset.suffix='t'; }
+    }
+
+    // ── FARMER: RENDER FIELDS ─────────────────────────────
+    function renderFields(){
+      const grid=document.getElementById('fieldsGrid'); if(!grid) return;
+      grid.innerHTML='';
+      fields.forEach(f=>{
+        const c=document.createElement('div'); c.className='field-card fade-up visible';
+        let tc='tag-growing',st='Growing';
+        if(f.status==='dry'){tc='tag-dry';st='Dry (Needs Water)';}
+        if(f.status==='harvested'){tc='tag-harvested';st='Harvested';}
+        c.innerHTML=`<span class="card-tag ${tc}">${st}</span>
+          <h4 style="font-family:var(--font-head);font-size:20px;font-weight:600;color:var(--dark);margin-bottom:6px">${f.name}</h4>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Crop: <strong style="color:var(--dark)">${f.crop}</strong> · ${f.area} Acres</div>
+          <div class="metric-row"><span>Soil Moisture</span><strong style="color:var(--g400)">${f.moisture}%</strong></div>
+          <div class="metric-bar"><div class="metric-bar-fill" data-width="${f.moisture}%" style="width:0%;background:${f.moisture<40?'var(--accent)':'var(--g400)'}"></div></div>
+          <div class="metric-row" style="margin-top:6px"><span>Soil Health</span><strong style="color:var(--text)">${f.health}%</strong></div>
+          <div class="metric-bar"><div class="metric-bar-fill" data-width="${f.health}%" style="width:0%;background:#228b22"></div></div>
+          <div class="card-actions"><button class="btn btn-ghost btn-small ripple-btn del-field" data-id="${f.id}">Delete</button></div>`;
+        grid.appendChild(c);
+      });
+      setTimeout(()=>{ grid.querySelectorAll('.metric-bar-fill').forEach(b=>{b.style.width=b.dataset.width;}); },50);
+      grid.querySelectorAll('.del-field').forEach(b=>b.addEventListener('click',function(){ deleteField(this.dataset.id); }));
+      populateFieldDropdowns();
+    }
+    function populateFieldDropdowns(){
+      const sb=document.getElementById('sFieldBind'), ff=document.getElementById('repFilterField');
+      if(sb){ sb.innerHTML='<option value="">Select Field</option>'; fields.forEach(f=>{sb.innerHTML+=`<option value="${f.id}">${f.name}</option>`;}); }
+      if(ff){ const cv=ff.value; ff.innerHTML='<option value="all">All Fields</option>'; fields.forEach(f=>{ff.innerHTML+=`<option value="${f.name}">${f.name}</option>`;}); ff.value=cv||'all'; }
+    }
+    function deleteField(id){
+      const i=fields.findIndex(f=>f.id===id); if(i===-1) return;
+      const nm=fields[i].name; sensors=sensors.filter(s=>s.fieldId!==id); save('stackly_sensors',sensors);
+      fields.splice(i,1); save('stackly_fields',fields);
+      addActivity('Field',`Field "${nm}" unregistered`); renderFields(); renderSensors(); renderFarmerProfile(); populateReportFilters(); renderLogs();
+    }
+
+    // ── FARMER: RENDER SENSORS ────────────────────────────
+    function renderSensors(){
+      const grid=document.getElementById('sensorsGrid'); if(!grid) return;
+      grid.innerHTML='';
+      sensors.forEach(s=>{
+        const c=document.createElement('div'); c.className='sensor-card fade-up visible';
+        let tc='tag-active',st='Active';
+        if(s.status==='warning'){tc='tag-warning';st='Warning';}
+        if(s.status==='offline'){tc='tag-offline';st='Offline';}
+        const fn=fields.find(f=>f.id===s.fieldId)?.name||'Unassigned';
+        c.innerHTML=`<span class="card-tag ${tc}">${st}</span>
+          <h4 style="font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--dark);margin-bottom:4px">${s.name}</h4>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Type: <strong style="color:var(--dark)">${s.type}</strong></div>
+          <div style="background:rgba(0,0,0,.03);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:var(--muted)">Current Value:</span><strong style="font-size:18px;font-weight:700;color:var(--dark)">${s.reading}</strong></div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Linked: <strong style="color:var(--text)">${fn}</strong></div>
+          <div class="card-actions"><button class="btn btn-ghost btn-small ripple-btn del-sensor" data-id="${s.id}">Remove</button></div>`;
+        grid.appendChild(c);
+      });
+      grid.querySelectorAll('.del-sensor').forEach(b=>b.addEventListener('click',function(){ deleteSensor(this.dataset.id); }));
+    }
+    function deleteSensor(id){
+      const i=sensors.findIndex(s=>s.id===id); if(i===-1) return;
+      const nm=sensors[i].name; sensors.splice(i,1); save('stackly_sensors',sensors);
+      addActivity('Sensor',`Sensor "${nm}" removed`); renderSensors(); renderFarmerProfile();
+    }
+
+    // ── FARMER: ACTIVITIES & LOGS ─────────────────────────
+    function addActivity(cat,text){
+      activities.unshift({id:'a_'+Date.now(),category:cat,text,time:'Just now'});
+      if(activities.length>8) activities.pop();
+      save('stackly_activities',activities); renderActivities();
+    }
+    function renderActivities(){
+      const feed=document.getElementById('activityFeed'); if(!feed) return;
+      feed.innerHTML='';
+      activities.forEach((a,i)=>{ const d=document.createElement('div'); d.className=`activity-item fade-up delay-${i+1} visible`; d.innerHTML=`<strong>${a.category}</strong> · ${a.text} — ${a.time}`; feed.appendChild(d); });
+    }
+    function renderLogs(){
+      const tbody=document.getElementById('reportsTableBody'); if(!tbody) return;
+      tbody.innerHTML='';
+      const ff=document.getElementById('repFilterField')?.value||'all';
+      const fc=document.getElementById('repFilterCrop')?.value||'all';
+      const fd=document.getElementById('repFilterDate')?.value||'';
+      const fil=logs.filter(l=>{ if(ff!=='all'&&l.field!==ff)return false; if(fc!=='all'&&l.crop!==fc)return false; if(fd&&l.date!==fd)return false; return true; });
+      if(!fil.length){ tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No matching logs.</td></tr>'; return; }
+      fil.forEach(l=>{ const tr=document.createElement('tr'); const bs=l.status==='Optimal'?'color:#228b22;font-weight:700':'color:#d97706;font-weight:700'; tr.innerHTML=`<td>${l.date}</td><td style="font-weight:500;color:var(--dark)">${l.field}</td><td>${l.crop}</td><td>${l.moisture}</td><td>${l.yield}</td><td style="${bs}">${l.status}</td>`; tbody.appendChild(tr); });
+    }
+    function populateReportFilters(){
+      const fc=document.getElementById('repFilterCrop'); if(!fc) return;
+      const cv=fc.value; const crops=['Wheat','Grapes','Apples']; fields.forEach(f=>{if(f.crop&&!crops.includes(f.crop))crops.push(f.crop);});
+      fc.innerHTML='<option value="all">All Crops</option>'; crops.forEach(c=>{fc.innerHTML+=`<option value="${c}">${c}</option>`;});
+      fc.value=cv||'all';
+    }
+    function exportFarmerCSV(){
+      const ff=document.getElementById('repFilterField')?.value||'all', fc=document.getElementById('repFilterCrop')?.value||'all', fd=document.getElementById('repFilterDate')?.value||'';
+      const fil=logs.filter(l=>{ if(ff!=='all'&&l.field!==ff)return false; if(fc!=='all'&&l.crop!==fc)return false; if(fd&&l.date!==fd)return false; return true; });
+      const lines=['Date,Field,Crop,Moisture,Yield,Status']; fil.forEach(l=>lines.push(`"${l.date}","${l.field}","${l.crop}","${l.moisture}","${l.yield}","${l.status}"`));
+      const blob=new Blob([lines.join('\n')],{type:'text/csv'}); const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=`farm_report_${new Date().toISOString().split('T')[0]}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+    }
+
+    // ── FARMER: TAB ROUTING ───────────────────────────────
+    function activateFarmerTab(id){
+      document.querySelectorAll('#farmer-dash .nav a[data-tab]').forEach(a=>a.classList.toggle('active',a.dataset.tab===id));
+      document.querySelectorAll('#farmer-dash .tab-pane').forEach(p=>p.classList.remove('active'));
+      const pane=document.getElementById(`tab-${id}`); if(pane) pane.classList.add('active');
+      if(id==='overview') runCounters();
+      if(id==='fields')   renderFields();
+      window.dispatchEvent(new Event('resize'));
+    }
+    function setupFarmerRouting(){
+      const valid=['overview','fields','sensors','reports','settings'];
+      const handle=()=>{ const h=window.location.hash.slice(1)||'overview'; if(valid.includes(h)) activateFarmerTab(h); };
+      window.addEventListener('hashchange',handle); handle();
+      document.querySelectorAll('#farmer-dash .nav a[data-tab]').forEach(a=>a.addEventListener('click',function(e){e.preventDefault();window.location.hash=this.dataset.tab;}));
+    }
+
+    // ── FARMER: FORMS ────────────────────────────────────
+    function setupFarmerForms(){
+      const aff=document.getElementById('addFieldForm');
+      if(aff) aff.addEventListener('submit',function(e){
+        e.preventDefault();
+        const name=document.getElementById('fName').value.trim(), crop=document.getElementById('fCrop').value.trim(), area=parseInt(document.getElementById('fArea').value), status=document.getElementById('fStatus').value;
+        if(!name||!crop||isNaN(area)) return;
+        const nf={id:'f_'+Date.now(),name,crop,area,health:Math.floor(Math.random()*10)+88,moisture:status==='dry'?35:48,status};
+        fields.push(nf); save('stackly_fields',fields);
+        addActivity('Field',`Field "${name}" registered`);
+        logs.unshift({date:new Date().toISOString().split('T')[0],field:name,crop,moisture:nf.moisture+'%',yield:(area*.16).toFixed(1)+'t',status:status==='dry'?'Irrigate':'Optimal'});
+        save('stackly_logs',logs); this.reset(); renderFields(); renderFarmerProfile(); populateReportFilters(); renderLogs();
+      });
+      const asf=document.getElementById('addSensorForm');
+      if(asf) asf.addEventListener('submit',function(e){
+        e.preventDefault();
+        const name=document.getElementById('sName').value.trim(), type=document.getElementById('sType').value, fieldId=document.getElementById('sFieldBind').value, status=document.getElementById('sStatus').value;
+        if(!name||!type||!fieldId) return;
+        let reading='45%'; if(type==='Temperature')reading='22°C'; else if(type==='Humidity')reading='65%'; else if(type==='pH')reading='6.8'; else if(type==='Light')reading='75%';
+        sensors.push({id:'s_'+Date.now(),name,type,reading,status,fieldId}); save('stackly_sensors',sensors);
+        addActivity('Sensor',`Sensor "${name}" provisioned`); this.reset(); renderSensors(); renderFarmerProfile();
+      });
+
+      let simInt=null;
+      const btnSim=document.getElementById('btnSimulate'), telDot=document.getElementById('telemetryDot');
+      if(btnSim) btnSim.addEventListener('click',function(){
+        if(simInt){ clearInterval(simInt);simInt=null;btnSim.textContent='Simulate Readings';btnSim.className='btn btn-ghost ripple-btn';if(telDot)telDot.classList.remove('simulating'); }
+        else{ simInt=setInterval(()=>{
+          sensors.forEach(s=>{ if(s.status==='offline')return; let n=parseFloat(s.reading)||0,d=(Math.random()-.5)*2;
+            if(s.type==='Moisture'){n=Math.max(10,Math.min(100,Math.round(n+d*3)));s.reading=n+'%';const f=fields.find(x=>x.id===s.fieldId);if(f){f.moisture=n;f.status=n<40?'dry':'growing';}}
+            else if(s.type==='Temperature'){n=Math.max(10,Math.min(45,Math.round((n+d*.5)*10)/10));s.reading=n+'°C';}
+            else if(s.type==='Humidity'){n=Math.max(20,Math.min(95,Math.round(n+d*2)));s.reading=n+'%';}
+            else if(s.type==='pH'){n=Math.max(4.5,Math.min(8.5,Math.round((n+d*.05)*100)/100));s.reading=n.toFixed(2);}
+            else if(s.type==='Light'){n=Math.max(0,Math.min(100,Math.round(n+d*4)));s.reading=n+'%';}
+          }); save('stackly_sensors',sensors); save('stackly_fields',fields); renderSensors(); renderFields();
+        },2000);
+        btnSim.textContent='Pause Simulation';btnSim.className='btn btn-solid ripple-btn';btnSim.style.background='#228b22';btnSim.style.color='#fff';if(telDot)telDot.classList.add('simulating');
+        }
+      });
+
+      const rff=document.getElementById('repFilterField'), rfc=document.getElementById('repFilterCrop'), rfd=document.getElementById('repFilterDate');
+      if(rff)rff.addEventListener('change',renderLogs); if(rfc)rfc.addEventListener('change',renderLogs); if(rfd)rfd.addEventListener('change',renderLogs);
+
+      const sf=document.getElementById('settingsDashboardForm');
+      if(sf) sf.addEventListener('submit',function(e){
+        e.preventDefault();
+        const fn=document.getElementById('dsFullName').value.trim(), em=document.getElementById('dsEmail').value.trim(), farm=document.getElementById('dsFarmName').value.trim(), role=document.getElementById('dsRole').value;
+        if(!fn||!em||!farm||!role)return; if(!/^[A-Za-z\s]+$/.test(fn)){alert('Name should contain only letters.');return;}
+        user.fullName=fn;user.email=em;user.farmName=farm;user.role=role;
+        localStorage.setItem('stackly_user',JSON.stringify(user)); addActivity('Profile','Settings updated'); renderFarmerProfile(); alert('Settings saved!');
+      });
+
+      const ber=document.getElementById('btnExportReports'); if(ber)ber.addEventListener('click',exportFarmerCSV);
+      const er2=document.getElementById('exportReport2');    if(er2)er2.addEventListener('click',exportFarmerCSV);
+      const vr2=document.getElementById('viewReports2');     if(vr2)vr2.addEventListener('click',()=>{ window.location.hash='reports'; });
+      const oc2=document.getElementById('openContact2');     if(oc2)oc2.addEventListener('click',()=>{ window.location.href='contact.html'; });
+    }
+
+    // ── AGRI: PROFILE ────────────────────────────────────
+    function renderAbProfile(){
+      const name=user.fullName||user.email||'Business';
+      const el=n=>document.getElementById(n);
+      if(el('abWelcome')) el('abWelcome').textContent=`Welcome, ${name}`;
+      if(el('agriRolePill')) el('agriRolePill').textContent='Agri Business';
+      if(el('abName'))        el('abName').textContent=name;
+      if(el('abSidebarEmail'))el('abSidebarEmail').textContent=user.email||'—';
+      if(el('abFullName')) el('abFullName').value=user.fullName||'';
+      if(el('abEmail'))    el('abEmail').value=user.email||'';
+      if(el('abBizName'))  el('abBizName').value=user.farmName||'';
+      if(el('abGstin'))    el('abGstin').value=user.gstin||'';
+      if(el('abBizType'))  el('abBizType').value=user.bizType||'agri_business';
+      // KPI targets
+      const ao=el('abActiveOrders'); if(ao) ao.dataset.target=orders.filter(o=>o.status==='transit'||o.status==='processing').length;
+      const rp=el('abRevPill');
+      const rev=orders.filter(o=>o.status==='delivered').reduce((a,o)=>a+o.amount,0);
+      if(rp) rp.textContent=rev>=100000?`₹${(rev/100000).toFixed(1)}L`:`₹${rev.toLocaleString('en-IN')}`;
+      if(el('abOrdersPill')) el('abOrdersPill').textContent=orders.length;
+    }
+
+    // ── AGRI: INVENTORY ───────────────────────────────────
+    function renderInventory(){
+      const g=document.getElementById('inventoryGrid'); if(!g) return;
+      g.innerHTML='';
+      if(!inventory.length){ g.innerHTML='<p style="color:var(--muted);padding:16px">No items yet.</p>'; return; }
+      inventory.forEach(item=>{
+        const c=document.createElement('div'); c.className='inv-card fade-up visible';
+        const tagCls=item.status==='in-stock'?'ab-tag-instock':item.status==='low-stock'?'ab-tag-lowstock':'ab-tag-cancelled';
+        const stL=item.status==='in-stock'?'In Stock':item.status==='low-stock'?'Low Stock':'Out of Stock';
+        c.innerHTML=`<span class="card-tag ${tagCls}" style="position:absolute;top:14px;right:14px">${stL}</span>
+          <h4 style="font-family:var(--font-head);font-size:17px;font-weight:600;color:var(--dark);margin-bottom:4px;padding-right:80px">${item.name}</h4>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${item.category}</div>
+          <div style="background:rgba(245,158,11,.06);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between">
+            <span style="font-size:13px;color:var(--muted)">Stock</span><strong style="font-size:15px;font-weight:700;color:var(--dark)">${item.quantity} ${item.unit}</strong></div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Price: <strong style="color:var(--dark)">₹${item.price.toLocaleString('en-IN')}/unit</strong></div>
+          <div class="card-actions"><button class="btn btn-ghost btn-small ripple-btn del-inv" data-id="${item.id}">Remove</button></div>`;
+        g.appendChild(c);
+      });
+      g.querySelectorAll('.del-inv').forEach(b=>b.addEventListener('click',function(){
+        const i=inventory.findIndex(x=>x.id===this.dataset.id); if(i===-1)return;
+        inventory.splice(i,1); save('stackly_inventory',inventory); renderInventory();
+      }));
+    }
+
+    // ── AGRI: ORDERS ──────────────────────────────────────
+    function renderOrders(){
+      const tbody=document.getElementById('ordersTableBody'); if(!tbody) return;
+      tbody.innerHTML='';
+      const fs=document.getElementById('orderFilterStatus')?.value||'all', fd=document.getElementById('orderFilterDate')?.value||'';
+      const fil=orders.filter(o=>{ if(fs!=='all'&&o.status!==fs)return false; if(fd&&o.date!==fd)return false; return true; });
+      if(!fil.length){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No orders match.</td></tr>'; return; }
+      const tags={delivered:'ab-tag-delivered',transit:'ab-tag-transit',processing:'ab-tag-processing',cancelled:'ab-tag-cancelled'};
+      const labels={delivered:'Delivered',transit:'In Transit',processing:'Processing',cancelled:'Cancelled'};
+      fil.forEach(o=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td style="font-weight:600;color:var(--dark)">${o.orderNum}</td><td>${o.buyer}</td><td>${o.product}</td><td>${o.qty}</td><td style="font-weight:600">₹${o.amount.toLocaleString('en-IN')}</td><td>${o.date}</td><td><span class="card-tag ${tags[o.status]||''}" style="font-size:11px;padding:3px 9px">${labels[o.status]||o.status}</span></td>`; tbody.appendChild(tr); });
+    }
+    function exportOrdersCSV(){
+      const lines=['Order#,Buyer,Product,Qty,Amount,Date,Status']; orders.forEach(o=>lines.push(`"${o.orderNum}","${o.buyer}","${o.product}","${o.qty}","${o.amount}","${o.date}","${o.status}"`));
+      const blob=new Blob([lines.join('\n')],{type:'text/csv'}); const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=`orders_${new Date().toISOString().split('T')[0]}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+    }
+
+    // ── AGRI: MARKET ──────────────────────────────────────
+    function renderMarket(){
+      const tbody=document.getElementById('marketTableBody'); if(!tbody) return;
+      tbody.innerHTML='';
+      marketPrices.forEach(m=>{
+        const tr=document.createElement('tr');
+        const cls=m.trend==='up'?'chg-up':m.trend==='down'?'chg-down':'chg-flat';
+        const icon=m.trend==='up'?'▲':m.trend==='down'?'▼':'—';
+        const chg=m.change===0?'0.00%':(m.change>0?'+':'')+m.change.toFixed(2)+'%';
+        tr.innerHTML=`<td style="font-weight:600;color:var(--dark)">${m.commodity}</td><td style="font-weight:700;color:var(--dark)">₹${m.price.toLocaleString('en-IN')}</td><td style="color:var(--muted)">${m.unit}</td><td class="${cls}">${chg}</td><td class="${cls}">${icon}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ── AGRI: TAB ROUTING ─────────────────────────────────
+    function activateAbTab(id){
+      document.querySelectorAll('#agri-dash .nav a[data-abtab]').forEach(a=>a.classList.toggle('active',a.dataset.abtab===id));
+      document.querySelectorAll('#agri-dash .tab-pane').forEach(p=>p.classList.remove('active'));
+      const pane=document.getElementById(`tab-${id}`); if(pane) pane.classList.add('active');
+      if(id==='ab-overview')  runAbCounters();
+      if(id==='ab-inventory') renderInventory();
+      if(id==='ab-orders')    renderOrders();
+      if(id==='ab-market')    renderMarket();
+      window.dispatchEvent(new Event('resize'));
+    }
+    function setupAbRouting(){
+      const valid=['ab-overview','ab-inventory','ab-orders','ab-market','ab-settings'];
+      const handle=()=>{ const h=window.location.hash.slice(1)||'ab-overview'; if(valid.includes(h)) activateAbTab(h); };
+      window.addEventListener('hashchange',handle); handle();
+      document.querySelectorAll('#agri-dash .nav a[data-abtab]').forEach(a=>a.addEventListener('click',function(e){e.preventDefault();window.location.hash=this.dataset.abtab;}));
+    }
+
+    // ── AGRI: FORMS ───────────────────────────────────────
+    function setupAbForms(){
+      const aif=document.getElementById('addInventoryForm');
+      if(aif) aif.addEventListener('submit',function(e){
+        e.preventDefault();
+        const name=document.getElementById('invName').value.trim(),cat=document.getElementById('invCategory').value,qty=parseInt(document.getElementById('invQty').value),unit=document.getElementById('invUnit').value.trim(),price=parseInt(document.getElementById('invPrice').value),st=document.getElementById('invStatus').value;
+        if(!name||!cat||isNaN(qty)||!unit||isNaN(price)||!st)return;
+        inventory.push({id:'i_'+Date.now(),name,category:cat,quantity:qty,unit,price,status:st}); save('stackly_inventory',inventory);
+        this.reset(); renderInventory();
+      });
+      const ofs=document.getElementById('orderFilterStatus'), ofd=document.getElementById('orderFilterDate');
+      if(ofs)ofs.addEventListener('change',renderOrders); if(ofd)ofd.addEventListener('change',renderOrders);
+      const aeo=document.getElementById('abExportOrders'); if(aeo)aeo.addEventListener('click',exportOrdersCSV);
+      const avw=document.getElementById('abViewOrders');   if(avw)avw.addEventListener('click',()=>{window.location.hash='ab-orders';});
+      const avm=document.getElementById('abViewMarket');   if(avm)avm.addEventListener('click',()=>{window.location.hash='ab-market';});
+      const asf=document.getElementById('abSettingsForm');
+      if(asf) asf.addEventListener('submit',function(e){
+        e.preventDefault();
+        const fn=document.getElementById('abFullName').value.trim(),em=document.getElementById('abEmail').value.trim(),biz=document.getElementById('abBizName').value.trim(),gs=document.getElementById('abGstin').value.trim(),bt=document.getElementById('abBizType').value;
+        if(!fn||!em||!biz)return;
+        user.fullName=fn;user.email=em;user.farmName=biz;user.gstin=gs;user.bizType=bt;
+        localStorage.setItem('stackly_user',JSON.stringify(user)); renderAbProfile(); alert('Settings saved!');
+      });
+    }
+
+    // ── CHARTS ───────────────────────────────────────────
+    function initFarmerCharts(){
+      try {
+        const cOpts=(extra)=>({ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:true,position:'top',labels:{color:'rgba(255,255,255,.7)',font:{family:'DM Sans'}}},tooltip:{enabled:true,mode:'index',intersect:false}}, scales:{x:{grid:{color:'rgba(255,255,255,.08)'},ticks:{color:'rgba(255,255,255,.7)',font:{family:'DM Sans'}}},y:{beginAtZero:false,grid:{color:'rgba(255,255,255,.08)'},ticks:{color:'rgba(255,255,255,.7)',font:{family:'DM Sans'}}}}, ...extra });
+
+        const yCtx=document.getElementById('yieldChart');
+        if(yCtx){ if(yieldChartInst)yieldChartInst.destroy();
+          yieldChartInst=new Chart(yCtx,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'],datasets:[{label:'Yield (t)',data:[1.6,1.8,2.0,2.1,2.0,2.3,2.4],borderColor:'#b5e853',backgroundColor:'rgba(181,232,83,.1)',tension:.35,pointRadius:4,pointBackgroundColor:'#fff',pointBorderWidth:2}]},options:cOpts({})}); }
+
+        const sCtx=document.getElementById('sensorChart');
+        if(sCtx){ if(sensorChartInst)sensorChartInst.destroy();
+          sensorChartInst=new Chart(sCtx,{type:'bar',data:{labels:['Soil','Temp','Humidity','pH','Light'],datasets:[{label:'Active Counts',data:[12,9,11,7,8],backgroundColor:['#b5e853','#fbbf24','#8b5e3c','#4a9e4a','#d97706'],borderRadius:6}]},options:cOpts({scales:{x:{grid:{color:'rgba(255,255,255,.08)'},ticks:{color:'rgba(255,255,255,.7)',font:{family:'DM Sans'}}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.08)'},ticks:{color:'rgba(255,255,255,.7)',font:{family:'DM Sans'}}}}})}); }
+
+        const cdCtx=document.getElementById('cropDistChart');
+        if(cdCtx){ if(cropDistInst)cropDistInst.destroy();
+          const cl=fields.length?fields.map(f=>f.crop):['Wheat','Grapes','Apples'];
+          const cd=fields.length?fields.map(f=>f.area):[12,8,15];
+          cropDistInst=new Chart(cdCtx,{type:'doughnut',data:{labels:cl,datasets:[{data:cd,backgroundColor:['#b5e853','#fbbf24','#60a5fa','#f87171','#34d399'],borderWidth:2,borderColor:'rgba(0,0,0,.3)',hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:true,position:'bottom',labels:{color:'rgba(255,255,255,.7)',font:{family:'DM Sans',size:11},boxWidth:10,padding:8}},tooltip:{enabled:true}}}}); }
+
+        const hrCtx=document.getElementById('cropHealthChart');
+        if(hrCtx){ if(healthRadarInst)healthRadarInst.destroy();
+          healthRadarInst=new Chart(hrCtx,{type:'radar',data:{labels:['Moisture','pH','Nutrients','Sunlight','Temp','Yield'],datasets:[{label:'Field Avg',data:[78,85,72,90,82,88],borderColor:'#b5e853',backgroundColor:'rgba(181,232,83,.15)',pointBackgroundColor:'#b5e853',pointRadius:3,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{angleLines:{color:'rgba(255,255,255,.12)'},grid:{color:'rgba(255,255,255,.1)'},pointLabels:{color:'rgba(255,255,255,.7)',font:{family:'DM Sans',size:10}},ticks:{display:false},min:0,max:100}}}}); }
+      } catch(e){ console.warn('Farmer chart error',e); }
+    }
+
+    function initAbCharts(){
+      try {
+        const gc='rgba(0,0,0,.05)', tc='#94a3b8', af={family:'DM Sans',size:11};
+        const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:af,color:'#64748b',boxWidth:12,padding:12}},tooltip:{backgroundColor:'#0f172a',bodyFont:af,titleFont:af,padding:10,cornerRadius:8}}};
+
+        const rvCtx=document.getElementById('abRevenueChart');
+        if(rvCtx){ if(abRevInst)abRevInst.destroy();
+          abRevInst=new Chart(rvCtx,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'],datasets:[{label:'Revenue (₹L)',data:[2.8,3.1,3.4,3.8,3.6,4.0,4.2],borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.1)',tension:.4,pointRadius:5,pointBackgroundColor:'#fff',pointBorderWidth:2,pointBorderColor:'#f59e0b',fill:true}]},options:{...base,scales:{x:{grid:{color:gc},ticks:{color:tc,font:af}},y:{beginAtZero:false,grid:{color:gc},ticks:{color:tc,font:af,callback:v=>'₹'+v+'L'}}}}}); }
+
+        const mpCtx=document.getElementById('abMarketChart');
+        if(mpCtx){ if(abMktInst)abMktInst.destroy();
+          abMktInst=new Chart(mpCtx,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'],datasets:[{label:'Wheat',data:[2100,2140,2175,2200,2220,2235,2250],borderColor:'#fbbf24',backgroundColor:'transparent',tension:.4,pointRadius:3,borderWidth:2},{label:'Rice',data:[8100,8180,8250,8310,8350,8380,8400],borderColor:'#60a5fa',backgroundColor:'transparent',tension:.4,pointRadius:3,borderWidth:2},{label:'Maize',data:[1700,1730,1770,1800,1820,1840,1850],borderColor:'#34d399',backgroundColor:'transparent',tension:.4,pointRadius:3,borderWidth:2}]},options:{...base,scales:{x:{grid:{color:gc},ticks:{color:tc,font:af}},y:{beginAtZero:false,grid:{color:gc},ticks:{color:tc,font:af,callback:v=>'₹'+v}}}}}); }
+
+        const odCtx=document.getElementById('abOrderChart');
+        if(odCtx){ if(abOrdInst)abOrdInst.destroy();
+          const del=orders.filter(o=>o.status==='delivered').length, tr=orders.filter(o=>o.status==='transit').length, pr=orders.filter(o=>o.status==='processing').length, ca=orders.filter(o=>o.status==='cancelled').length;
+          abOrdInst=new Chart(odCtx,{type:'doughnut',data:{labels:['Delivered','In Transit','Processing','Cancelled'],datasets:[{data:[del||3,tr||1,pr||1,ca||1],backgroundColor:['#22c55e','#f59e0b','#3b82f6','#ef4444'],borderWidth:3,borderColor:'rgba(255,255,255,.9)',hoverOffset:5}]},options:{...base,cutout:'62%',plugins:{...base.plugins,legend:{position:'bottom',labels:{font:{family:'DM Sans',size:11},color:'#64748b',boxWidth:10,padding:8}}}}}); }
+
+        const tpCtx=document.getElementById('abProductChart');
+        if(tpCtx){ if(abProdInst)abProdInst.destroy();
+          abProdInst=new Chart(tpCtx,{type:'bar',data:{labels:['Basmati Rice','Wheat Flour','Hybrid Seeds','NPK Fert.','Pesticide'],datasets:[{label:'Revenue (₹K)',data:[420,168,43,36,8],backgroundColor:['#f59e0b','#fbbf24','#fcd34d','#a3e635','#67e8f9'],borderRadius:6}]},options:{...base,indexAxis:'y',scales:{x:{beginAtZero:true,grid:{color:gc},ticks:{color:tc,font:af,callback:v=>'₹'+v+'K'}},y:{grid:{display:false},ticks:{color:tc,font:{family:'DM Sans',size:10}}}},plugins:{...base.plugins,legend:{display:false}}}}); }
+
+        const mbCtx=document.getElementById('abMarketBarChart');
+        if(mbCtx){ if(abBarInst)abBarInst.destroy();
+          abBarInst=new Chart(mbCtx,{type:'bar',data:{labels:marketPrices.map(m=>m.commodity),datasets:[{label:'Price (₹/Quintal)',data:marketPrices.map(m=>m.price),backgroundColor:marketPrices.map(m=>m.trend==='up'?'rgba(34,197,94,.75)':m.trend==='down'?'rgba(239,68,68,.75)':'rgba(148,163,184,.6)'),borderRadius:7}]},options:{...base,scales:{x:{grid:{color:gc},ticks:{color:tc,font:af}},y:{beginAtZero:false,grid:{color:gc},ticks:{color:tc,font:af,callback:v=>'₹'+v.toLocaleString('en-IN')}}}}}); }
+      } catch(e){ console.warn('Agri chart error',e); }
+    }
+
+    // ── LOGOUT ────────────────────────────────────────────
+    function setupLogout(){
+      const doLogout=()=>{ try{localStorage.removeItem('stackly_user');}catch(x){} window.location.href='index.html'; };
+      const lb=document.getElementById('logoutBtn');    if(lb)lb.addEventListener('click',doLogout);
+      const al=document.getElementById('abLogoutBtn');  if(al)al.addEventListener('click',doLogout);
+      const sl=document.getElementById('sidebarLogout'); if(sl)sl.addEventListener('click',function(e){e.preventDefault();doLogout();});
+      const asl=document.getElementById('abSidebarLogout'); if(asl)asl.addEventListener('click',function(e){e.preventDefault();doLogout();});
+    }
+
+    // ── BOOTSTRAP ─────────────────────────────────────────
+    loadData();
+    if(!user) return;
+
+    // Show correct dashboard based on role
+    switchDash(activeDash);
+
+    // Init Farmer dashboard
+    renderFarmerProfile();
+    renderFields();
+    renderSensors();
+    renderActivities();
+    populateReportFilters();
+    renderLogs();
+    setupFarmerRouting();
+    setupFarmerForms();
+    setTimeout(initFarmerCharts, 80);
+
+    // Init Agri Business dashboard
+    renderAbProfile();
+    renderInventory();
+    renderOrders();
+    renderMarket();
+    setupAbRouting();
+    setupAbForms();
+    setTimeout(initAbCharts, 120);
+
+    setupLogout();
+
+    // Equalize panel heights
+    function equalize(){
+      try{
+        ['.main-grid > div > .panel','.main-grid > aside > .panel'].forEach(sel=>{
+          const els=Array.from(document.querySelectorAll(sel));
+          if(!els.length)return; let mx=0;
+          els.forEach(e=>{e.style.minHeight='';const h=e.getBoundingClientRect().height;if(h>mx)mx=h;});
+          els.forEach(e=>e.style.minHeight=mx+'px');
+        });
+      }catch(e){}
+    }
+    let _eqT;
+    window.addEventListener('load',()=>{equalize();setTimeout(equalize,300);});
+    window.addEventListener('resize',()=>{clearTimeout(_eqT);_eqT=setTimeout(equalize,180);});
+
+  })();
+  </script>
+</body>
+</html>
+
